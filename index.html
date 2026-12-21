@@ -106,13 +106,14 @@ function seatKey(s){const m=/^([A-Z]+)(\d+)$/.exec(s);return m?[m[1].padStart(3,
 function list(){let L=ALL.filter(s=>$("dropped").checked||!s.drop).slice();const o=$("order").value,nm=(a,b)=>a.name.localeCompare(b.name);
   if(o==="name")L.sort(nm);if(o==="seat")L.sort((a,b)=>{const x=seatKey(a.seat),y=seatKey(b.seat);return x[0]<y[0]?-1:x[0]>y[0]?1:x[1]-y[1]||nm(a,b)});return L}
 function msg(cls,head,items){const d=document.createElement("div");d.className="msg "+cls;const b=document.createElement("b");b.textContent=head;d.append(b);if(items){const u=document.createElement("ul");for(const t of items.slice(0,12)){const l=document.createElement("li");l.textContent=t;u.append(l)}if(items.length>12){const l=document.createElement("li");l.textContent=`and ${items.length-12} more`;u.append(l)}d.append(u)}$("info").append(d)}
-function show(){const L=list(),I=$("info");I.textContent="";const P=new Map(L.map(s=>[s,FONT?(fit(s.name,0,11.5)||{t:""}).t:s.name])),bad=L.filter(s=>!isId(s.id)||!s.name||!P.get(s)),seen={},dup=new Set();for(const s of L){if(seen[s.id])dup.add(s.id);seen[s.id]=1}
+function show(){const L=list(),I=$("info");I.textContent="";const P=new Map(L.map(s=>{const t=FONT?(fit(s.name,0,11.5)||{t:""}).t:s.name;return[s,/\p{L}/u.test(t)?t:""]})),bad=L.filter(s=>!isId(s.id)||!s.name),seen={},dup=new Set();for(const s of L){if(seen[s.id])dup.add(s.id);seen[s.id]=1}
   $("dw").hidden=!ALL.some(s=>s.drop);$("tb").textContent="";
   L.forEach((s,i)=>{const r=document.createElement("tr");if(bad.includes(s)||dup.has(s.id))r.className="e";[i+1,s.name,s.id,s.seat].forEach((v,k)=>{const c=document.createElement("td");c.textContent=v;if(k===2)c.className="id";r.append(c)});$("tb").append(r)});
   $("tw").hidden=!L.length;if(L.length){const p=document.createElement("p");p.style.margin="14px 0 0";const n=ALL.filter(s=>s.drop).length;p.innerHTML="<b></b>";p.firstChild.textContent=`${L.length} student${L.length===1?"":"s"}`;if(n&&!$("dropped").checked)p.append(`, ${n} dropped or withdrawn left out`);I.append(p)}
-  if(bad.length)msg("b","Fix these in your list, then load it again:",bad.map(s=>`${s.name||"(no name)"}: ${[isId(s.id)?"":s.id?"ID "+s.id+" is not 8 digits":"no ID",s.name?P.get(s)?"":"name has no letters the sheet can print":"name missing"].filter(Boolean).join(", ")}`));
+  if(bad.length)msg("b","Fix these in your list, then load it again:",bad.map(s=>`${s.name||"(no name)"}: ${[isId(s.id)?"":s.id?"ID "+s.id+" is not 8 digits":"no ID",s.name?"":"name missing"].filter(Boolean).join(", ")}`));
+  const blank=L.filter(s=>s.name&&!P.get(s));if(blank.length)msg("w","These names have no letters the sheet can print, so their name line will be blank. Students can write their name in:",blank.map(s=>`${s.name}: ID ${s.id}`));
   const chg=L.filter(s=>s.name&&P.get(s)&&P.get(s)!==s.name);if(chg.length)msg("w","These names will print differently on the sheet. Check them:",chg.map(s=>`${s.name} prints as ${P.get(s)}`));
-  const byP={};for(const s of L)if(P.get(s))(byP[P.get(s)]??=new Set()).add(s.name);const same=Object.entries(byP).filter(e=>e[1].size>1);if(same.length)msg("w","These students will print with the same name. Their IDs still differ:",same.map(([k,v])=>`${k}: ${[...v].join("; ")}`));
+  const byP={};for(const s of L)if(P.get(s))(byP[P.get(s)]??=[]).push(s);const same=Object.entries(byP).filter(e=>e[1].length>1);if(same.length)msg("w","These sheets will show the same name. Check the ID on each sheet when you hand them out:",same.map(([k,v])=>`${k}: IDs ${v.map(s=>s.id).join(", ")}`));
   if(dup.size)msg("b","Same ID on more than one student:",[...dup].map(d=>`${d}: ${L.filter(s=>s.id===d).map(s=>s.name).join("; ")}`));
   const pad=L.filter(s=>s.pad);if(pad.length)msg("w","These IDs had 7 digits, so a leading 0 was added. Check them:",pad.map(s=>`${s.name}: ${s.id}`));
   const bySeat={};for(const s of L)if(/^[A-Z]{1,2}\d{1,3}$/.test(s.seat))(bySeat[s.seat]??=[]).push(s);
@@ -150,7 +151,7 @@ async function make(L,blank){const{PDFDocument,StandardFonts,rgb}=PDFLib,K=1,ox=
   const fm=F(),{ID,BOX}=GEO[fm];const doc=await PDFDocument.create(),font=await doc.embedFont(StandardFonts.HelveticaBold),[form]=await doc.embedPdf(Uint8Array.from(atob(FORMS[fm]),c=>c.charCodeAt(0)));const black=rgb(0,0,0);
   const X=x=>ox+x*K,Y=y=>792-oy-y*K;
   for(let i=0;i<L.length+blank;i++){const s=L[i],p=doc.addPage([612,792]);p.drawPage(form,{x:ox,y:oy,width:612*K,height:792*K});
-    const put=(t,k,max)=>{const f=fit(t,k,max);if(f)p.drawText(f.t,{x:X(BOX.x),y:Y(BOX.y[k]),size:f.z*K,font,color:black})};
+    const put=(t,k,max)=>{const f=fit(t,k,max);if(f&&(k||/\p{L}/u.test(f.t)))p.drawText(f.t,{x:X(BOX.x),y:Y(BOX.y[k]),size:f.z*K,font,color:black})};
     const c=clean($("cls").value);put(s?s.name:"",0,11.5);put(s&&s.seat?seatLine(c,s.seat):c,1,10.5);put(clean($("date").value),2,10.5);
     if(s)[...s.id].forEach((d,k)=>{const x=ID.x[k],w=font.widthOfTextAtSize(d,12);p.drawText(d,{x:X(x-w/2),y:Y(ID.digits),size:12*K,font,color:black});p.drawCircle({x:X(x),y:Y(ID.y+d*ID.dy),size:ID.r*K,color:black})})}
   doc.setTitle("Form "+fm+" "+clean($("cls").value));return doc.save()}
