@@ -21,7 +21,7 @@ ol{margin:0;padding-left:22px}li{margin:3px 0}li ul{padding-left:20px;margin:2px
 <section><h2>1. Class list</h2>
 <input type="file" id="file" accept=".xlsx,.xls,.csv,.tsv,.txt"><label id="drop" for="file"><b>Choose a roster file</b> or drop it here<br><small>CUNYfirst roster download, Excel or CSV. Needs a name and an 8-digit ID. A Seat column is optional.</small></label>
 <div class="row" style="margin-top:12px"><button id="tpl" class="alt" style="padding:7px 14px;font-size:14px">Download blank template</button><span class="hint">No roster file? Fill this in with Excel, save it, and choose it above.</span></div>
-<details id="pd"><summary>Or paste the list</summary><p class="hint">Copy the rows from Excel, with or without the header row.</p><label class="f" for="paste">Class list</label><textarea id="paste" placeholder="Doe, Jane&#9;24000001&#9;B3"></textarea></details>
+<details id="pd"><summary>Or paste the list</summary><p class="hint">Copy the rows from Excel, with or without the header row.</p><label class="f" for="paste">Class list</label><textarea id="paste" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" placeholder="Doe, Jane&#9;24000001&#9;B3"></textarea></details>
 <div id="info"></div><label class="row hint" id="dw" hidden style="margin-top:10px"><input type="checkbox" id="dropped"> <span>Include dropped and withdrawn students</span></label>
 <div class="tw" id="tw" hidden><table><thead><tr><th>#</th><th>Name</th><th>ID</th><th>Seat</th></tr></thead><tbody id="tb"></tbody></table></div></section>
 <section><h2>2. Exam details</h2><p class="hint" style="margin:-6px 0 14px">These print on every sheet. Leave a line empty and students can write it in.</p><div class="grid">
@@ -84,13 +84,14 @@ function isId(v){return /^\d{8}$/.test(clean(v))}
 function parse(rows){
   rows=rows.map(r=>Array.from(r,clean)).filter(r=>r.some(v=>v));if(!rows.length)return[];
   const n=Math.max(...rows.map(r=>r.length));
-  let h=rows.findIndex((r,i)=>i<15&&r.some(v=>/\b(id|emplid|student number)\b|orgdefinedid/i.test(v))&&!r.some(isId)&&r.filter(v=>v).length>1);
+  const idH=/\b(id|emplid|student number)\b|orgdefinedid/i,idV=v=>/^\d{7,8}$/.test(v);
+  let h=rows.findIndex((r,i)=>i<15&&r.some(v=>idH.test(v))&&r.some(v=>/name|^student$/i.test(v))&&!r.some(idV)&&r.filter(v=>v).length>1);
   const H=h>=0?rows[h]:[],find=re=>H.findIndex(v=>re.test(v)),D=h>=0?rows.slice(h+1):rows;
-  const score=c=>D.filter(r=>/^\d{7,8}$/.test(r[c]||"")).length;
-  let id=-1,best=0;for(let c=0;c<n;c++){const k=score(c)+(/id/i.test(H[c]||"")?.5:0);if(score(c)&&k>best){best=k;id=c}}
+  const score=c=>D.filter(r=>idV(r[c]||"")).length,lab=[...Array(n).keys()].filter(c=>idH.test(H[c]||""));
+  let id=-1,best=0;if(lab.length){id=lab[0];for(const c of lab)if(score(c)>score(id))id=c}else for(let c=0;c<n;c++)if(score(c)>best){best=score(c);id=c}
   if(id<0)return null;
   let last=find(/^(last|last ?name|surname|family name)$/i),first=find(/^(first|first ?name|given name)$/i);
-  let seat=find(/^seat/i),drop=find(/^drop date$/i),stat=find(/^status( note)?$/i),grade=find(/^grade$/i);
+  let seat=find(/^seat/i),drop=find(/^drop date$/i),stat=find(/^(enrollment )?status( note)?$/i),grade=find(/^grade$/i);
   let name=(last>=0&&first>=0)?-1:find(/^(student ?)?(full ?)?name$|^student$/i);
   if(seat<0&&h<0)for(let c=0;c<n;c++)if(c!==id&&D.filter(r=>/^[A-Za-z]{1,2}\d{1,3}$/.test(r[c]||"")).length>D.length/2)seat=c;
   if(name<0&&last<0){const ok=c=>D.filter(r=>/[A-Za-z]{2}/.test(r[c]||"")&&!/@|\d/.test(r[c])).length;
@@ -105,27 +106,31 @@ function seatKey(s){const m=/^([A-Z]+)(\d+)$/.exec(s);return m?[m[1].padStart(3,
 function list(){let L=ALL.filter(s=>$("dropped").checked||!s.drop).slice();const o=$("order").value,nm=(a,b)=>a.name.localeCompare(b.name);
   if(o==="name")L.sort(nm);if(o==="seat")L.sort((a,b)=>{const x=seatKey(a.seat),y=seatKey(b.seat);return x[0]<y[0]?-1:x[0]>y[0]?1:x[1]-y[1]||nm(a,b)});return L}
 function msg(cls,head,items){const d=document.createElement("div");d.className="msg "+cls;const b=document.createElement("b");b.textContent=head;d.append(b);if(items){const u=document.createElement("ul");for(const t of items.slice(0,12)){const l=document.createElement("li");l.textContent=t;u.append(l)}if(items.length>12){const l=document.createElement("li");l.textContent=`and ${items.length-12} more`;u.append(l)}d.append(u)}$("info").append(d)}
-function show(){const L=list(),I=$("info");I.textContent="";const bad=L.filter(s=>!isId(s.id)||!s.name),seen={},dup=new Set();for(const s of L){if(seen[s.id])dup.add(s.id);seen[s.id]=1}
+function show(){const L=list(),I=$("info");I.textContent="";const P=new Map(L.map(s=>[s,FONT?(fit(s.name,0,11.5)||{t:""}).t:s.name])),bad=L.filter(s=>!isId(s.id)||!s.name||!P.get(s)),seen={},dup=new Set();for(const s of L){if(seen[s.id])dup.add(s.id);seen[s.id]=1}
   $("dw").hidden=!ALL.some(s=>s.drop);$("tb").textContent="";
   L.forEach((s,i)=>{const r=document.createElement("tr");if(bad.includes(s)||dup.has(s.id))r.className="e";[i+1,s.name,s.id,s.seat].forEach((v,k)=>{const c=document.createElement("td");c.textContent=v;if(k===2)c.className="id";r.append(c)});$("tb").append(r)});
   $("tw").hidden=!L.length;if(L.length){const p=document.createElement("p");p.style.margin="14px 0 0";const n=ALL.filter(s=>s.drop).length;p.innerHTML="<b></b>";p.firstChild.textContent=`${L.length} student${L.length===1?"":"s"}`;if(n&&!$("dropped").checked)p.append(`, ${n} dropped or withdrawn left out`);I.append(p)}
-  if(bad.length)msg("b","Fix these in your list, then load it again:",bad.map(s=>`${s.name||"(no name)"}: ${s.id?"ID "+s.id+" is not 8 digits":"no ID"}${s.name?"":", name missing"}`));
+  if(bad.length)msg("b","Fix these in your list, then load it again:",bad.map(s=>`${s.name||"(no name)"}: ${[isId(s.id)?"":s.id?"ID "+s.id+" is not 8 digits":"no ID",s.name?P.get(s)?"":"name has no letters the sheet can print":"name missing"].filter(Boolean).join(", ")}`));
+  const chg=L.filter(s=>s.name&&P.get(s)&&P.get(s)!==s.name);if(chg.length)msg("w","These names will print differently on the sheet. Check them:",chg.map(s=>`${s.name} prints as ${P.get(s)}`));
+  const byP={};for(const s of L)if(P.get(s))(byP[P.get(s)]??=new Set()).add(s.name);const same=Object.entries(byP).filter(e=>e[1].size>1);if(same.length)msg("w","These students will print with the same name. Their IDs still differ:",same.map(([k,v])=>`${k}: ${[...v].join("; ")}`));
   if(dup.size)msg("b","Same ID on more than one student:",[...dup].map(d=>`${d}: ${L.filter(s=>s.id===d).map(s=>s.name).join("; ")}`));
   const pad=L.filter(s=>s.pad);if(pad.length)msg("w","These IDs had 7 digits, so a leading 0 was added. Check them:",pad.map(s=>`${s.name}: ${s.id}`));
   const bySeat={};for(const s of L)if(/^[A-Z]{1,2}\d{1,3}$/.test(s.seat))(bySeat[s.seat]??=[]).push(s);
   const cf=Object.entries(bySeat).filter(e=>e[1].length>1);if(cf.length)msg("w","Same seat assigned to more than one student. You can still print:",cf.map(([k,v])=>`${k}: ${v.map(s=>s.name).join("; ")}`));
   const ns=L.filter(s=>!s.seat);if(ns.length&&ns.length<L.length)msg("w","No seat listed:",ns.map(s=>s.name));
   const cs=new Set(cf.map(e=>e[0]));[...$("tb").rows].forEach((r,i)=>{if(cs.has(L[i].seat))r.cells[3].className="sw"});
-  const ok=L.length&&!bad.length&&!dup.size;$("go").disabled=$("one").disabled=!ok;for(const e of document.querySelectorAll(".need")){e.hidden=!!ok;e.textContent=L.length?"Fix the problems shown in step 1 first.":"Load a class list first."}$("go").textContent=ok?`Download PDF (${L.length+spares()} sheets)`:"Download PDF"}
+  const ok=!!FONT&&L.length&&!bad.length&&!dup.size;$("go").disabled=$("one").disabled=!ok;for(const e of document.querySelectorAll(".need")){e.hidden=!!ok;e.textContent=L.length?"Fix the problems shown in step 1 first.":"Load a class list first."}$("go").textContent=ok?`Download PDF (${L.length+spares()} sheets)`:"Download PDF"}
 const spares=()=>Math.max(0,Math.min(100,parseInt($("spare").value)||0));
 function load(rows){const r=parse(rows);$("dropped").checked=false;ALL=r||[];if(ALL.some(s=>s.seat)){$("order").value="seat"}else if($("order").value==="seat")$("order").value="name";show();if(!ALL.length)msg("b","No 8-digit IDs found. The list needs a name column and an ID column. If this is the template, fill in the Students sheet and save it first.")}
-async function readFile(f){if(!f)return;$("drop").querySelector("b").textContent=f.name;try{const txt=/\.(csv|tsv|txt)$/i.test(f.name);const wb=txt?XLSX.read(await f.text(),{type:"string",raw:true}):XLSX.read(await f.arrayBuffer());
-    let best=null;for(const n of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:""});const c=rows.filter(r=>r.some(isId)).length;if(!best||c>best[0])best=[c,rows]}load(best?best[1]:[])}catch(e){ALL=[];show();msg("b","Could not read that file. Save it as .xlsx or .csv and try again.")}}
+async function readFile(f){if(!f)return;$("drop").querySelector("b").textContent=f.name;$("paste").value="";try{const txt=/\.(csv|tsv|txt)$/i.test(f.name);const wb=txt?XLSX.read(await f.text(),{type:"string",raw:true}):XLSX.read(await f.arrayBuffer());
+    let best=null;for(const n of wb.SheetNames){const S=wb.Sheets[n];for(const k in S)if(k[0]!=="!"&&S[k].t==="n"&&!Number.isInteger(S[k].v))S[k].w=String(S[k].v);
+      const rows=XLSX.utils.sheet_to_json(S,{header:1,raw:false,defval:""});const c=rows.filter(r=>r.some(v=>/^\d{7,8}$/.test(clean(v)))).length;if(!best||c>best[0])best=[c,rows]}load(best?best[1]:[])}catch(e){ALL=[];show();msg("b","Could not read that file. Save it as .xlsx or .csv and try again.")}}
 $("file").onchange=e=>{readFile(e.target.files[0]);e.target.value=""};
 for(const t of["dragover","dragenter"])$("drop").addEventListener(t,e=>{e.preventDefault();$("drop").className="on"});for(const t of["dragleave","drop"])$("drop").addEventListener(t,e=>{e.preventDefault();$("drop").className=""});
 $("drop").addEventListener("drop",e=>readFile(e.dataTransfer.files[0]));window.addEventListener("dragover",e=>e.preventDefault());window.addEventListener("drop",e=>e.preventDefault());
-$("paste").oninput=()=>{const t=$("paste").value;if(!t.trim()){ALL=[];show();return}const tab=t.includes("\t");load(tab?t.split(/\r?\n/).map(l=>l.split("\t")):XLSX.utils.sheet_to_json(XLSX.read(t,{type:"string",raw:true}).Sheets.Sheet1,{header:1,raw:false,defval:""}))};
+$("paste").oninput=()=>{const t=$("paste").value;$("drop").querySelector("b").textContent="Choose a roster file";if(!t.trim()){ALL=[];show();return}const tab=t.includes("\t");load(tab?t.split(/\r?\n/).map(l=>l.split("\t")):XLSX.utils.sheet_to_json(XLSX.read(t,{type:"string",raw:true}).Sheets.Sheet1,{header:1,raw:false,defval:""}))};
 for(const i of["dropped","order","spare"])$(i).oninput=show;
+addEventListener("pagehide",()=>{$("paste").value="";$("drop").querySelector("b").textContent="Choose a roster file";ALL=[];show()});
 try{const v=localStorage.getItem("prefillForm");if(v in FORMS)$("form").value=v}catch(e){}
 const fdesc=()=>{$("fdesc").textContent=DESC[F()];$("fnum").textContent=F()};setTimeout(fdesc);
 $("form").oninput=()=>{fdesc();try{localStorage.setItem("prefillForm",F())}catch(e){}};
@@ -134,13 +139,19 @@ $("form").oninput=()=>{fdesc();try{localStorage.setItem("prefillForm",F())}catch
 const GEO={"23": {"ID": {"x": [463.21, 479.2, 494.9, 510.89, 526.59, 542.58, 558.58, 574.28], "y": 240.79, "dy": 14.7756, "r": 5.15, "digits": 226.5}, "BOX": {"x": 409.48, "w": 182, "y": [80.32, 112.9, 145.2]}}, "19": {"ID": {"x": [388.58, 404.57, 420.27, 436.26, 451.96, 467.95, 483.94, 499.64], "y": 263.3, "dy": 14.7756, "r": 5.15, "digits": 249.01}, "BOX": {"x": 350.25, "w": 182, "y": [110.53, 142.51, 174.81]}}, "21": {"ID": {"x": [358.96, 374.66, 390.35, 406.35, 422.34, 438.04, 453.73, 469.73], "y": 61.6, "dy": 14.7756, "r": 5.15, "digits": 47.31}, "BOX": {"x": 36.31, "w": 182, "y": [57.81, 90.39, 122.69]}}, "20": {"ID": {"x": [358.96, 374.66, 390.35, 406.35, 422.34, 438.04, 453.73, 469.73], "y": 61.6, "dy": 14.7756, "r": 5.15, "digits": 47.31}, "BOX": {"x": 36.31, "w": 182, "y": [57.81, 90.39, 122.69]}}};
 const DESC={"23": "50 questions with choices A to E, in two columns of 25. Name, class and date box and the Student ID grid at top right. Use it for any multiple choice exam up to 50 questions. Students leave the unused questions blank.", "19": "50 questions with choices A to D only, no E, in two columns of 25. Use it only when every question has exactly 4 choices.", "21": "20 questions with choices A to E, in one column. Name, class and date box at top left, Student ID grid at top right.", "20": "16 questions with choices A to E, in one column. Same layout as Form #21 with 4 fewer questions."};
 const F=()=>$("form").value;
+let FONT=null,CH=new Set();PDFLib.PDFDocument.create().then(d=>d.embedFont(PDFLib.StandardFonts.HelveticaBold)).then(f=>{FONT=f;CH=new Set(f.getCharacterSet());show()});
+const enc=s=>[...String(s).normalize("NFC")].map(c=>CH.has(c.codePointAt(0))?c:[...({"ł":"l","Ł":"L","đ":"d","Đ":"D","ı":"i"}[c]||c.normalize("NFD"))].filter(d=>CH.has(d.codePointAt(0))).join("")).join("");
+// drawText applies no kerning, so measure glyph by glyph (widthOfTextAtSize on a whole string subtracts kerning)
+const W1=t=>[...t].reduce((a,c)=>a+FONT.widthOfTextAtSize(c,1),0),BW=182;
+function fit(t,k,max){t=enc(t).trim();if(!t)return null;if(!k){const W=t.split(" ");while(W.length>2&&W1(W.join(" "))*7.5>BW)W.pop();t=W.join(" ")}
+  while(t.length>1&&W1(t)*6>BW)t=t.slice(0,-1);let z=max;while(z>6&&W1(t)*z>BW)z-=.25;return{t,z}}
+function seatLine(c,seat){const sf="Seat "+enc(seat);let a=enc(c);while(a&&W1(a+", "+sf)*6>BW)a=a.slice(0,-1).trimEnd();return(a?a+", ":"")+sf}
 async function make(L,blank){const{PDFDocument,StandardFonts,rgb}=PDFLib,K=1,ox=0,oy=0;
-  const fm=F(),{ID,BOX}=GEO[fm];const doc=await PDFDocument.create(),font=await doc.embedFont(StandardFonts.HelveticaBold),[form]=await doc.embedPdf(Uint8Array.from(atob(FORMS[fm]),c=>c.charCodeAt(0)));const ch=new Set(font.getCharacterSet()),black=rgb(0,0,0);
-  const enc=s=>[...s.normalize("NFC")].map(c=>ch.has(c.codePointAt(0))?c:[...({"ł":"l","Ł":"L","đ":"d","Đ":"D","ı":"i"}[c]||c.normalize("NFD"))].filter(d=>ch.has(d.codePointAt(0))).join("")).join("");
+  const fm=F(),{ID,BOX}=GEO[fm];const doc=await PDFDocument.create(),font=await doc.embedFont(StandardFonts.HelveticaBold),[form]=await doc.embedPdf(Uint8Array.from(atob(FORMS[fm]),c=>c.charCodeAt(0)));const black=rgb(0,0,0);
   const X=x=>ox+x*K,Y=y=>792-oy-y*K;
   for(let i=0;i<L.length+blank;i++){const s=L[i],p=doc.addPage([612,792]);p.drawPage(form,{x:ox,y:oy,width:612*K,height:792*K});
-    const put=(t,k,max)=>{t=enc(t);if(!t)return;if(!k){const W=t.split(" ");while(W.length>2&&font.widthOfTextAtSize(W.join(" "),7.5)>BOX.w)W.pop();t=W.join(" ")}while(t.length>1&&font.widthOfTextAtSize(t,6)>BOX.w)t=t.slice(0,-1);let z=max;while(z>6&&font.widthOfTextAtSize(t,z)>BOX.w)z-=.25;p.drawText(t,{x:X(BOX.x),y:Y(BOX.y[k]),size:z*K,font,color:black})};
-    const c=clean($("cls").value);put(s?s.name:"",0,11.5);put(s&&s.seat?(c?c+", ":"")+"Seat "+s.seat:c,1,10.5);put(clean($("date").value),2,10.5);
+    const put=(t,k,max)=>{const f=fit(t,k,max);if(f)p.drawText(f.t,{x:X(BOX.x),y:Y(BOX.y[k]),size:f.z*K,font,color:black})};
+    const c=clean($("cls").value);put(s?s.name:"",0,11.5);put(s&&s.seat?seatLine(c,s.seat):c,1,10.5);put(clean($("date").value),2,10.5);
     if(s)[...s.id].forEach((d,k)=>{const x=ID.x[k],w=font.widthOfTextAtSize(d,12);p.drawText(d,{x:X(x-w/2),y:Y(ID.digits),size:12*K,font,color:black});p.drawCircle({x:X(x),y:Y(ID.y+d*ID.dy),size:ID.r*K,color:black})})}
   doc.setTitle("Form "+fm+" "+clean($("cls").value));return doc.save()}
 async function go(L,blank,tag){$("st").textContent="Working...";try{const b=await make(L,blank),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([b],{type:"application/pdf"}));a.download=("Form"+F()+" "+(clean($("cls").value)||"sheets")+tag).replace(/[^\w .-]/g,"")+".pdf";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);$("st").textContent=`Saved to your Downloads folder: ${a.download}`}catch(e){$("st").textContent="Something went wrong: "+e.message}}
