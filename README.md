@@ -15,4 +15,9 @@ You can also download `index.html` and open it from your computer. It works offl
 3. Print one test sheet with Shrink oversized pages (Adobe) or Fit to printable area (Chrome, Edge), never Actual size. Check all three black corner squares printed. Fill in a few answers, scan it, and check the ID and answers read correctly.
 4. Print the class.
 
+## Scanner (trial)
+**Open the scanner:** https://dgoldberg0.github.io/bubble-sheet-prefiller/scan.html
+
+Reads filled sheets from a scanned PDF or a phone camera, grades them against your key and makes the reports. Like the prefiller, it uploads nothing. Camera sheets are kept in your browser for up to seven days until you clear them. The camera is new and has not been tested on real phones yet, so try it with made-up sheets first.
+
 Questions: David Goldberg, david.goldberg@qc.cuny.edu
