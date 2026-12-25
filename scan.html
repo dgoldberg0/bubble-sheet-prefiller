@@ -211,6 +211,14 @@ body:has(#guide[open])>:not(#paperGuide),#guide[open]::backdrop{display:none!imp
 #slipChoice label{margin-top:12px;display:block}
 #slipChoice input{display:inline;width:auto}
 #slipNotes{overflow-wrap:anywhere}
+#compareView{width:min(1160px,96vw);max-width:96vw;max-height:94dvh;padding:20px;border:0;border-radius:14px;color:var(--ink);overflow-wrap:anywhere}
+#compareView::backdrop{background:#10243bad}
+#compareView input:not([type=checkbox]),#compareView select{max-width:100%;min-width:0}
+#compareView input[type=checkbox]{width:auto;display:inline;margin-right:6px}#compareView .gridWrap td,#compareView .gridWrap th{white-space:nowrap;padding:9px;text-align:left;border-bottom:1px solid var(--rule)}#compareView .gridWrap table{width:100%;border-collapse:collapse}#compareView .line{margin-block:12px}
+#compareView .few{color:#576372}
+#compareView canvas{display:block;width:min(100%,700px);height:auto}
+#compareView button[aria-pressed=true]{color:white;background:#08594f}
+#examRows input{min-width:138px!important}
 </style></head>
 <body>
 <header><div class="wrap">
@@ -225,7 +233,7 @@ body:has(#guide[open])>:not(#paperGuide),#guide[open]::backdrop{display:none!imp
 <main>
 <p id="practiceNotice" role="status" class="warn" hidden><strong>Practice class</strong> · Made-up sheets. Match the missing ID, check the marks, then look for a key mistake in Overview. Use Clear session to return to your own files.</p>
 <section>
-<div class="line"><h2 id="setupTitle">Setup</h2><button id="clear" class="push">Clear session</button><span id="setupSummary" class="hint"></span><button id="change" class="push" aria-controls="setup" hidden>Change</button></div>
+<div class="line"><h2 id="setupTitle">Setup</h2><button id="compareOpen">Compare exams</button><button id="clear" class="push">Clear session</button><span id="setupSummary" class="hint"></span><button id="change" class="push" aria-controls="setup" hidden>Change</button></div>
 <div id="recover" hidden><button id="resumeStack"></button> <button id="discardStack">Delete them</button></div>
 <p id="storeWarning" class="warn" role="alert" hidden></p>
 <fieldset id="setup" autocomplete="off">
@@ -327,6 +335,14 @@ body:has(#guide[open])>:not(#paperGuide),#guide[open]::backdrop{display:none!imp
 <label id="flipLabel" hidden><input type="checkbox" id="flip" style="display:inline;width:auto"> Seat 1 on the left</label>
 </div></details></div><div id="saving" role="status" class="notice"></div>
 </section>
+<dialog id="compareView" aria-labelledby="compareHeading">
+<div class="line"><h2 id="compareHeading">Compare exams</h2><button id="compareBack" class="push">Back to grading</button></div>
+<p>Choose 2 to 12 Results workbooks. Files stay in this window. Going back clears the comparison.</p>
+<div class="line"><label>Results workbooks<input type="file" multiple accept=".xlsx" id="examFiles"></label>
+<button id="examHide" aria-pressed="false">Hide names</button>
+<label><input type="checkbox" id="examAdvanced"> Advanced analysis</label></div>
+<p role="status" id="examStatus"></p><div id="examRows"></div><div id="examBody"></div>
+</dialog>
 <dialog id="explain" aria-labelledby="term" aria-describedby="definition"><h3 id="term"></h3><p id="definition"></p><button id="closeInfo" autofocus>Close</button></dialog></main>
 <dialog id="slipChoice" aria-label="Student slips"><form id="slipSettings" method="dialog">
 <h2>Student slips</h2>
@@ -849,7 +865,7 @@ function mapAnswers(answers, map, back = false) {
   });
   return out;
 }
-function versionPlan(rules) {
+function versionPlan(rules, source = rows) {
   const names = versionNames(),
     allowed = choices(),
     mapped = names.length > 1 && ($("mapQuestions").checked || $("mapChoices").checked);
@@ -859,7 +875,7 @@ function versionPlan(rules) {
       printed = [],
       inverse = [];
     const map = rules.map((rule, i) => {
-      const row = rows[i],
+      const row = source[i],
         other = v !== "A",
         q = other && $("mapQuestions").checked ? Number(row[v + " question"]) : i + 1;
       const where = "A Q" + (i + 1) + " · " + v + " Q" + (q || "?") + " · ";
@@ -977,7 +993,7 @@ function updateVersions(job, s) {
     s.items = s.rows.map((row, i) => {
       const rule = s.layout.rules[i],
         was = s.items[i];
-      if (job.trial === s.layout.inverse[i]) return was;
+      if (job.trial === s.layout.inverse[i] || job.trials?.has(s.layout.inverse[i])) return was;
       return interpret(
         row,
         rule,
@@ -2309,11 +2325,13 @@ async function deliver(file, notice = "") {
   $("shareReady").textContent = share ? "Share file" : "Download";
   $("shareSave").hidden = !share;
   return new Promise((resolve) => {
-    dialog.onclose = () => {
+    const finish = () => {
       dialog.onclose = null;
-      $("shareReady").onclick = null;
+      $("shareReady").onclick = $("shareSave").onclick = $("cancelShare").onclick = null;
+      $("shareNote").textContent = "";
       resolve(dialog.returnValue === "sent");
     };
+    dialog.onclose = finish;
     $("cancelShare").onclick = () => dialog.close("cancel");
     $("shareSave").onclick = () => {
       download();
@@ -2323,8 +2341,9 @@ async function deliver(file, notice = "") {
       try {
         if (share) await navigator.share(data);
         else download();
-        dialog.close("sent");
+        if (dialog.onclose === finish) dialog.close("sent");
       } catch (e) {
+        if (!dialog.open || dialog.onclose !== finish) return;
         if (e.name === "AbortError") dialog.close("cancel");
         else {
           $("shareReady").textContent = "Download";
@@ -4425,11 +4444,11 @@ function ruleText(r) {
       .join(" ")
   );
 }
-function plan() {
+function plan(source = rows) {
   // A list of problems is shown once, beside the key.
   if (sourceError)
     throw Error(sourceError.includes("\n") ? "Fix the problems listed under Answer key." : sourceError);
-  const rules = rows.map((row, i) => {
+  const rules = source.map((row, i) => {
     try {
       return ruleFor(row);
     } catch (e) {
@@ -4438,7 +4457,7 @@ function plan() {
   });
   const key = rules.map((r) => r.key),
     maximum = tidy(sum(rules.map((r) => r.points)));
-  const layout = versionPlan(rules);
+  const layout = versionPlan(rules, source);
   const allRules = Object.values(layout.versions).flatMap((v) => v.rules);
   const partial = allRules.some((r) => r.on && r.points && r.key !== "*");
   // Even with partial credit enabled, some rules can only award zero or full
@@ -5423,7 +5442,7 @@ function rescore(job) {
     const next = plan();
     if (next.key.length !== job.n || next.invalid) throw Error(next.invalid);
     const trial = job.trial;
-    const changed = next.rules.flatMap((r, i) => (i !== trial && r.all !== job.rules[i].all ? [i] : []));
+    const changed = next.rules.flatMap((r, i) => (i !== trial && !job.trials?.has(i) && r.all !== job.rules[i].all ? [i] : []));
     const different = JSON.stringify(job.rules) !== JSON.stringify(next.rules);
     Object.assign(job, next);
     if (
@@ -5437,7 +5456,7 @@ function rescore(job) {
         s.items = s.rows.map((row, i) =>
           // A scoring trial changes credit only. Keep the reviewed interpretation
           // when giving everyone credit on an all-of question, including on undo.
-          i === trial
+          i === trial || job.trials?.has(i)
             ? s.items[i]
             : interpret(
                 row,
@@ -5501,14 +5520,15 @@ function grid(id, headers, data, state) {
     head.append(th);
     if (!state) {
       th.textContent = name;
-      explain(th, name);
+      if (!wrap.id.startsWith("exam")) explain(th, name);
       return;
     }
     const [col, dir] = state.sort[id] || [0, 1];
     if (col === i) th.setAttribute("aria-sort", dir === 1 ? "ascending" : "descending");
     const b = button(name + (col === i ? (dir === 1 ? " ↑" : " ↓") : ""), () => {
       state.sort[id] = [i, col === i ? -dir : 1];
-      dashboard(session);
+      if (state.redraw) state.redraw();
+      else dashboard(session);
     });
     b.id = id + "Sort" + i;
     th.append(b);
@@ -5646,7 +5666,22 @@ function tryChange(job, t, box) {
     "primary",
   );
   apply.id = "applyTrial";
-  box.append(apply);
+  const add = button("Add to list", () => queueChange(job, i, a));
+  add.id = "addChange";
+  const actions = node("div", undefined, "line");
+  actions.append(apply, add);
+  box.append(actions);
+  if (job.counted > 1 && r.key !== "*") {
+    const alternatives = ["drop", "everyone"].map((option) => {
+      const preview = simulate(job, i, option);
+      return [option === "drop" ? "Drop" : "Everyone", preview.maximum,
+        display(preview.after.mean), preview.percent.up, preview.percent.down];
+    });
+    box.append(
+      node("p", "Dropping lowers the maximum, so percentages can fall. Giving everyone credit keeps the maximum and cannot lower a score unless a penalty or bonus rule affects it."),
+      grid("dropOrCredit", ["Option", "Maximum", "Average", "Up (%)", "Down (%)"], alternatives),
+    );
+  }
 }
 function editRule(i, row) {
   rows[i] = retained[i] = row;
@@ -5735,6 +5770,33 @@ function questionDetail(job, t) {
   tryChange(job, t, box);
   return box;
 }
+// Keep all comparisons in the export, but bound the live table. Tens of
+// thousands of rows and buttons can stall the renderer for half a minute.
+function pairGrid(id, headers, pairs, row) {
+  const limit = 200;
+  if (pairs.length <= limit) return grid(id, headers, pairs.map(row));
+  const root = node("div"),
+    controls = node("div", undefined, "line"),
+    status = node("span");
+  status.setAttribute("role", "status");
+  let start = 0;
+  const prev = button("Previous pairs", () => draw(start - limit));
+  const next = button("Next pairs", () => draw(start + limit));
+  controls.append(prev, status, next);
+  function draw(offset) {
+    start = offset;
+    const chunk = pairs.slice(start, start + limit);
+    const end = start + chunk.length;
+    status.textContent = start + 1 + " to " + end + " of " + pairs.length;
+    prev.disabled = !start;
+    next.disabled = end >= pairs.length;
+    root.lastElementChild?.remove();
+    root.append(grid(id, headers, chunk.map(row)));
+  }
+  draw(0);
+  root.prepend(controls);
+  return root;
+}
 function pairPanel(job, details) {
   const report = copyingPanel(job, details),
     c = comparisons(job),
@@ -5766,7 +5828,7 @@ function pairPanel(job, details) {
     if (title === "Neighbors") explain(details.lastChild, "Permutation p");
     if (pairs.length)
       details.append(
-        grid(
+        pairGrid(
           title.replace(" ", ""),
           [
             "First",
@@ -5779,7 +5841,8 @@ function pairPanel(job, details) {
             ...pairHeaders(job),
             "Sheets",
           ],
-          pairs.map((p) => ({
+          pairs,
+          (p) => ({
             priority: p.adjusted < 0.05,
             cells: [
               names.get(p.a),
@@ -5792,7 +5855,7 @@ function pairPanel(job, details) {
               ...pairCells(p),
               compareButton(job, report, p),
             ],
-          })),
+          }),
         ),
       );
   }
@@ -5988,6 +6051,7 @@ function questionsPage(job, root, open) {
   if (!a) root.append(node("p", "Discrimination · " + guideText.Discrimination, "tip"));
   if (state.undo) {
     const undo = button("Undo", () => {
+      if (state.undo.edits) return undoList(job, state.undo);
       const { i, row, open, dirty } = state.undo;
       state.undo = null;
       state.open = open;
@@ -5996,8 +6060,9 @@ function questionsPage(job, root, open) {
       $("questionDetail")?.focus();
     });
     undo.id = "undoTrial";
-    root.append(node("p", "Key updated for Q" + state.undo.open + "."), undo);
+    root.append(node("p", state.undo.edits ? "Applied " + state.undo.edits.size + " changes." : "Key updated for Q" + state.undo.open + "."), undo);
   }
+  showChanges(job, root);
   const selected = r.items.find((t) => t.q === state.open);
   if (selected) root.append(questionDetail(job, selected));
   const headers = [
@@ -6632,10 +6697,11 @@ function copyingPanel(job, root) {
     );
     if (r.printed.length)
       root.append(
-        grid(
+        pairGrid(
           "printedPairs",
           ["First", "Second", "Same letters", "Compared", "Expected", "p", "Corrected p", "Sheets"],
-          r.printed.map((p) => {
+          r.printed,
+          (p) => {
             const { a, b } = r.index.get(p.a + "/" + p.b);
             return {
               priority: p.adjusted < 0.05,
@@ -6650,7 +6716,7 @@ function copyingPanel(job, root) {
                 compareButton(job, r, p),
               ],
             };
-          }),
+          },
         ),
       );
   }
@@ -6773,6 +6839,7 @@ function showPair(job, r, pair) {
   if (pair.reasons.length) body.append(node("p", "Included in the report. " + pairReason(pair)));
   else body.append(toggle);
   d.onclose = () => {
+    d.onclose = null;
     serial++;
     clearImages();
     body.replaceChildren();
@@ -6961,7 +7028,10 @@ async function copyingPDF(job, hide) {
 function askFile(id) {
   const d = $(id);
   return new Promise((resolve) => {
-    d.onclose = () => resolve(d.returnValue === "make");
+    d.onclose = () => {
+      d.onclose = null;
+      resolve(d.returnValue === "make");
+    };
     d.returnValue = "";
     d.showModal();
   });
@@ -7807,17 +7877,33 @@ function attendanceFields(row, H) {
     originalSeat: get(/^seat/i),
   };
 }
+async function classCSV(file) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const encoding =
+    bytes[0] === 255 && bytes[1] === 254 ? "utf-16le" :
+    bytes[0] === 254 && bytes[1] === 255 ? "utf-16be" : "utf-8";
+  try {
+    return new TextDecoder(encoding, { fatal: true }).decode(bytes);
+  } catch {
+    throw Error("Save the class list as UTF-8 CSV or XLSX and try again.");
+  }
+}
 async function readRoster(file) {
   if (!file) return [];
   const wb = /\.csv$/i.test(file.name)
-    ? XLSX.read(await file.text(), { type: "string", raw: true })
-    : XLSX.read(await file.arrayBuffer());
+    ? XLSX.read(await classCSV(file), { type: "string", raw: true })
+    : XLSX.read(await file.arrayBuffer(), { cellNF: true });
   let rows = [],
     high = -1;
-  for (const name of wb.SheetNames) {
+  for (const [index, name] of wb.SheetNames.entries()) {
+    if (wb.Workbook?.Sheets?.[index]?.Hidden) continue;
     const sheet = wb.Sheets[name];
     for (const [k, c] of Object.entries(sheet))
-      if (k[0] !== "!" && c.t === "n" && !Number.isInteger(c.v)) c.w = String(c.v);
+      if (k[0] !== "!" && c.t === "n") {
+        // A compact date like mmddyyyy can look exactly like an ID.
+        if (c.z && XLSX.SSF.is_date(c.z) && /^\d{7,8}$/.test(clean(c.w))) c.w = "Date " + c.w;
+        else if (!Number.isInteger(c.v)) c.w = String(c.v);
+      }
     const data = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: "" });
     const count = data.filter((row) => row.some((v) => /^\d{7,8}$/.test(clean(v)))).length;
     if (count > high) {
@@ -7941,6 +8027,8 @@ function reset() {
   downloads();
 }
 function clearSession() {
+  clearExams();
+  $("sharing").close("cancel");
   practiceMode(false);
   for (const el of document.querySelectorAll("#setup input, #setup select")) {
     if (el.tagName === "SELECT") el.selectedIndex = 0;
@@ -8418,6 +8506,1236 @@ $("downloads").onclick = async (e) => {
 $("addTopics").onclick = () => topicFields($("addTopics").getAttribute("aria-expanded") !== "true");
 initSteps();
 
+// Comparisons have no reference to the grading session. Keep the workbook
+// reader independent of row order, column letters and the live key editor.
+function readExam(bytes) {
+  const names = ["Scores", "Key", "Responses", "Points", "Student Topics"];
+  const bad = "Choose a Results workbook saved by the scanner.";
+  const wb = XLSX.read(bytes, {
+    type: "array",
+    sheets: names,
+    cellDates: true,
+    cellHTML: false,
+    cellText: false,
+    cellFormula: true,
+  });
+  if (wb.Props?.Title === practiceLabel) throw Error("Practice classes cannot be compared.");
+  function records(name, required) {
+    const raw = XLSX.utils.sheet_to_json(wb.Sheets[name], {
+      header: 1,
+      raw: true,
+      blankrows: false,
+    });
+    const start = raw.findIndex((r) => required.every((c) => r.includes(c)));
+    if (start < 0) throw Error(bad);
+    const cols = raw[start];
+    return raw
+      .slice(start + 1)
+      .map((r) => Object.fromEntries(cols.flatMap((c, i) => (c ? [[c, r[i]]] : []))));
+  }
+  if (!wb.Sheets.Scores || !wb.Sheets.Responses) throw Error(bad);
+  const title = String(wb.Sheets.Scores?.A1?.v || "Exam");
+  if (title === practiceLabel) throw Error("Practice classes cannot be compared.");
+  const scores = records("Scores", ["Student ID", "Name", "Correct", "Percent", "Page"]);
+  // Workbooks from David's earlier grader have no Key sheet. Their key is a row
+  // of Responses, and all questions are worth the same.
+  function earlierKey() {
+    const row = records("Responses", ["Student ID", "Page", "Q1"]).find((r) => r["Student ID"] === "KEY");
+    return Object.keys(row || {})
+      .filter((c) => /^Q\d+$/.test(c) && row[c])
+      .map((c) => ({ Question: +c.slice(1), Answer: String(row[c]), Points: 1 }));
+  }
+  const key = (wb.Sheets.Key ? records("Key", ["Question", "Answer", "Points"]) : earlierKey())
+    .filter((r) => +r.Question > 0)
+    .sort((a, b) => a.Question - b.Question);
+  const qs = key.filter((q) => +q.Points > 0);
+  if (!qs.length || key.some((q, i) => +q.Question !== i + 1)) throw Error(bad);
+  const simple = qs.every((q) => +q.Points === +qs[0].Points && q["Partial credit"] !== "on");
+  const mapped = Object.keys(key[0]).some((c) => /^[BCD] (question|choices)$/.test(c));
+  const cleanID = (v) => {
+    if (v == null || String(v).trim() === "") return "";
+    if (typeof v === "number" && Number.isSafeInteger(v) && v >= 0 && v < 1e8)
+      return String(v).padStart(8, "0");
+    if (!/^\d{7,8}$/.test(String(v).trim()))
+      throw Error("Check the Student ID column for invalid values.");
+    return String(v).trim().padStart(8, "0");
+  };
+  function index(name) {
+    const by = new Map();
+    if (wb.Sheets[name])
+      for (const r of records(name, ["Student ID", "Page", "Q1"]))
+        if (+r.Page > 0) by.set(cleanID(r["Student ID"]), r);
+    return by;
+  }
+  const answers = index("Responses"),
+    points = index("Points");
+  const students = new Map();
+  let missing = 0,
+    padded = 0,
+    reliability = null,
+    unaligned = false;
+  for (const r of scores) {
+    const raw = r["Student ID"];
+    if (!(+r.Page > 0)) {
+      if (/ reliability$/i.test(raw) && numeric(r.Correct)) reliability = r.Correct;
+      continue;
+    }
+    const id = cleanID(raw);
+    if (!id) {
+      missing++;
+      continue;
+    }
+    if (String(raw).trim().length < 8) padded++;
+    if (students.has(id)) throw Error("This workbook repeats a student ID.");
+    let pct = r.Percent;
+    if (!numeric(pct)) {
+      if (!simple || !numeric(r.Correct))
+        throw Error("The percent has no saved value and cannot be recovered from Correct.");
+      pct = r.Correct / qs.length;
+    }
+    const a = answers.get(id),
+      p = points.get(id),
+      v = r.Version || a?.Version || "A";
+    if (!mapped && v !== "A" && qs.some((q) => q[v + " answer"] !== q.Answer)) unaligned = true;
+    const fullMarks = qs.map((q) => {
+      const col = "Q" + (q[v + " question"] || q.Question);
+      if (p && numeric(p[col])) return p[col] >= +q.Points;
+      if (!a || !simple) return null;
+      const k = String(
+        q[v + " answer"] ||
+          (v === "A" ? q.Answer : translateAnswer(q.Answer, q[v + " choices"] || letters)),
+      );
+      return k === "*" || k.split("/").includes(a[col]);
+    });
+    students.set(id, { id, name: String(r.Name || ""), pct: pct * 100, fullMarks, topics: [] });
+  }
+  if (!students.size) throw Error("There are no scores with a student ID.");
+  if (wb.Sheets["Student Topics"])
+    for (const r of records("Student Topics", [
+      "Student ID",
+      "Topic",
+      "Count",
+      "Points",
+      "Possible",
+    ])) {
+      const s = students.get(cleanID(r["Student ID"]));
+      if (s && r.Topic)
+        s.topics.push({
+          name: String(r.Topic).trim(),
+          points: +r.Points,
+          max: +r.Possible,
+          count: +r.Count,
+        });
+    }
+  // Older files may have labels in Key but no Student Topics sheet.
+  if (!wb.Sheets["Student Topics"] && !unaligned && qs.some((q) => q.Topic)) {
+    for (const s of students.values()) {
+      const version = answers.get(s.id)?.Version || "A";
+      const totals = new Map();
+      qs.forEach((q, i) => {
+        const name = String(q.Topic || "Questions without a topic").trim();
+        const earnedPoints = points.get(s.id)?.["Q" + (q[version + " question"] || q.Question)];
+        if (!numeric(earnedPoints) && s.fullMarks[i] === null) return;
+        if (!totals.has(name)) totals.set(name, { name, points: 0, max: 0, count: 0 });
+        const t = totals.get(name);
+        t.count++;
+        t.max += +q.Points;
+        t.points += numeric(earnedPoints) ? earnedPoints : s.fullMarks[i] ? +q.Points : 0;
+      });
+      s.topics = [...totals.values()];
+    }
+  }
+  const values = [...students.values()].map((s) => s.pct).sort((a, b) => a - b),
+    n = values.length,
+    avg = mean(values);
+  const sd = n > 1 ? Math.sqrt(sum(values.map((x) => (x - avg) ** 2)) / (n - 1)) : null;
+  function quantile(f) {
+    const x = (n - 1) * f,
+      i = Math.floor(x);
+    return values[i] + (values[Math.ceil(x)] - values[i]) * (x - i);
+  }
+  for (const s of students.values()) {
+    s.diff = s.pct - avg;
+    s.z = n >= 10 && sd > 1e-10 ? s.diff / sd : null;
+  }
+  return {
+    title,
+    section: "",
+    date: "",
+    students,
+    missing,
+    padded,
+    n,
+    avg,
+    sd,
+    reliability,
+    median: quantile(0.5),
+    low: quantile(0.25),
+    high: quantile(0.75),
+    unaligned,
+    mapped,
+    questions: qs.map((q) => +q.Question),
+    key: JSON.stringify(qs.map((q) => [q.Question, q.Answer, q.Points])),
+  };
+}
+function examPeople(exams) {
+  const people = new Map(),
+    names = new Map(),
+    warnings = [];
+  for (const [i, e] of exams.entries())
+    for (const s of e.students.values()) {
+      const norm = s.name
+        .toLowerCase()
+        .split(/[,\s]+/)
+        .filter(Boolean)
+        .sort() // "Last, First" and "First Last" are the same name.
+        .join(" ");
+      if (!people.has(s.id))
+        people.set(s.id, {
+          id: s.id,
+          name: s.name,
+          norm,
+          cells: Array(exams.length).fill(null),
+          number: people.size + 1,
+        });
+      const p = people.get(s.id);
+      if (norm && p.norm && norm !== p.norm)
+        warnings.push("Check " + s.id + " · " + p.name + " / " + s.name);
+      if (norm && names.has(norm) && names.get(norm) !== s.id)
+        warnings.push(
+          "Possibly the same student · " + s.name + " · " + names.get(norm) + " / " + s.id,
+        );
+      if (norm) names.set(norm, s.id);
+      p.cells[i] = s;
+    }
+  for (const p of people.values()) {
+    const taken = p.cells.filter(Boolean),
+      a = taken[0],
+      b = taken.at(-1);
+    p.taken = taken.length;
+    p.avg = mean(taken.map((s) => s.pct));
+    p.change = taken.length > 1 ? b.diff - a.diff : null;
+    const r = exams[p.cells.indexOf(a)].reliability,
+      t = exams[p.cells.indexOf(b)].reliability;
+    p.flag = "";
+    if (
+      taken.length > 1 &&
+      numeric(a.z) &&
+      numeric(b.z) &&
+      r > 0 &&
+      t > 0 &&
+      Math.abs(b.z - a.z) > 1.96 * Math.sqrt(2 - r - t)
+    )
+      p.flag = b.z > a.z ? "up" : "down";
+  }
+  return { people: [...people.values()], warnings: [...new Set(warnings)] };
+}
+// Two-sided Fisher test, summing margins no more likely than observed.
+function examFisher(x, n, y, m) {
+  const k = x + y,
+    choose = (a, b) => logGamma(a + 1) - logGamma(b + 1) - logGamma(a - b + 1);
+  const prob = (i) => Math.exp(choose(n, i) + choose(m, k - i) - choose(n + m, k));
+  const limit = prob(x) * (1 + 1e-9);
+  let p = 0;
+  for (let i = Math.max(0, k - m); i <= Math.min(n, k); i++) {
+    const v = prob(i);
+    if (v <= limit) p += v;
+  }
+  return Math.min(1, p);
+}
+function examGroups(a, b, same) {
+  if (Math.min(a.n, b.n) < 10)
+    return { small: true, note: "Fewer than 10 students in a group. Averages only." };
+  if (!same && a.key !== b.key)
+    return {
+      note: "These exams differ. Their difference cannot be read as a difference between groups.",
+    };
+  const u = a.sd ** 2 / a.n,
+    v = b.sd ** 2 / b.n,
+    d = a.avg - b.avg;
+  const margin =
+    u + v
+      ? Math.sqrt(
+          (u + v) * fQuantile(0.95, 1, (u + v) ** 2 / ((u * u) / (a.n - 1) + (v * v) / (b.n - 1))),
+        )
+      : 0;
+  const out = { d, low: d - margin, high: d + margin };
+  if (
+    a.unaligned ||
+    b.unaligned ||
+    a.key !== b.key ||
+    [a, b].some((e) => [...e.students.values()].some((s) => s.fullMarks.includes(null)))
+  )
+    return {
+      ...out,
+      note: "Question comparisons need aligned keys, a known order and complete responses.",
+    };
+  const rows = a.questions.map((q, i) => {
+    const count = (e) => [...e.students.values()].filter((s) => s.fullMarks[i]).length;
+    const x = count(a),
+      y = count(b);
+    return { q, x: x / a.n, y: y / b.n, d: x / a.n - y / b.n, p: examFisher(x, a.n, y, b.n) };
+  });
+  let high = 0;
+  [...rows]
+    .sort((x, y) => x.p - y.p)
+    .forEach((r, i) => (r.adjusted = high = Math.min(1, Math.max(high, r.p * (rows.length - i)))));
+  return { ...out, rows };
+}
+function examTopics(exams, aliases) {
+  const groups = new Map();
+  exams.forEach((e, i) => {
+    for (const s of e.students.values())
+      for (const t of s.topics) {
+        const key = t.name.toLowerCase(),
+          name = (aliases.get(key) || key).toLowerCase();
+        if (!groups.has(name))
+          groups.set(name, {
+            name: aliases.get(key) || t.name,
+            cells: exams.map(() => ({ count: 0, points: 0, max: 0 })),
+            students: new Map(),
+          });
+        const g = groups.get(name),
+          c = g.cells[i];
+        if (!g.students.has(s.id)) g.students.set(s.id, { points: 0, max: 0, count: 0 });
+        const totals = g.students.get(s.id);
+        for (const v of [c, totals]) {
+          v.points += t.points;
+          v.max += t.max;
+          v.count += t.count;
+        }
+      }
+  });
+  for (const g of groups.values())
+    g.cells.forEach((c, i) => (c.count = Math.round(c.count / exams[i].n)));
+  return [...groups.values()];
+}
+
+// Exports use the same unrounded records as the view. Never pass roster
+// columns or instructor-entered exam titles into the class PDF.
+const examCaution = "Exams differ in difficulty. A lower average can mean a harder exam.";
+const groupCaution = "Groups were not formed at random, so a difference does not say why.";
+const examPct = (x) => (numeric(x) ? display(x, 1) + "%" : "-");
+function comparisonTables(c, pdf) {
+  const { exams, people, topics, groups } = c;
+  const list = [
+    [
+      "Exams",
+      [
+        "Exam",
+        "Students",
+        "Average %",
+        "Median %",
+        "Spread",
+        "Reliability",
+        "25th",
+        "75th",
+        ...(pdf ? [] : ["Title", "Date", "Section"]),
+      ],
+      exams.map((e, i) => [
+        i + 1,
+        e.n,
+        e.avg,
+        e.median,
+        e.sd,
+        e.reliability,
+        e.low,
+        e.high,
+        ...(pdf ? [] : [e.title, e.date, e.section]),
+      ]),
+    ],
+  ];
+  if (!pdf)
+    list.push([
+      "Students",
+      [
+        "Student ID",
+        "Name",
+        "Taken",
+        "Average %",
+        "Change (pp)",
+        "Flag",
+        ...exams.flatMap((e, i) => [
+          "Exam " + (i + 1) + " %",
+          "Standing " + (i + 1),
+          "z " + (i + 1),
+        ]),
+      ],
+      people.map((p) => [
+        p.id,
+        p.name,
+        p.taken,
+        p.avg,
+        p.change,
+        p.flag,
+        ...p.cells.flatMap((s) => [s?.pct, s?.diff, s?.z]),
+      ]),
+    ]);
+  if (topics.length) {
+    list.push([
+      "Topics",
+      ["Topic", "Exam", "Questions", "Percent", "Note"],
+      topics.flatMap((t) =>
+        t.cells.map((v, i) => [
+          t.name,
+          i + 1,
+          v.count,
+          v.max ? (100 * v.points) / v.max : null,
+          sum(t.cells.map((x) => x.count)) < 5 ? "few questions" : "",
+        ]),
+      ),
+    ]);
+    if (!pdf)
+      list.push([
+        "Student Topics",
+        ["Student ID", "Topic", "Points", "Possible", "Questions"],
+        topics.flatMap((t) =>
+          [...t.students].map(([id, s]) => [id, t.name, s.points, s.max, s.count]),
+        ),
+      ]);
+  }
+  if (groups) {
+    const g = groups;
+    list.push([
+      "Groups",
+      ["Exam", "Average %", "First minus second (pp)", "95% low", "95% high"],
+      c.pair.map((i, j) => [i + 1, exams[i].avg, ...(j ? [] : [g.d, g.low, g.high])]),
+    ]);
+    if (g.rows)
+      list.push([
+        "Questions",
+        ["Question", "First %", "Second %", "Gap (pp)", "Fisher p", "Holm p"],
+        g.rows.map((r) => [r.q, 100 * r.x, 100 * r.y, 100 * r.d, r.p, r.adjusted]),
+      ]);
+  }
+  return list;
+}
+async function comparisonFile(c, pdf) {
+  const tabs = comparisonTables(c, pdf);
+  if (!pdf) {
+    const book = new ExcelJS.Workbook();
+    for (const [title, h, data] of tabs) {
+      const sheet = table(
+        book,
+        title,
+        h,
+        h.map((x) => Math.max(16, x.length + 5)),
+      );
+      for (const row of data) sheet.addRow(row.map((x) => x ?? "-"));
+      if (title === "Groups" && c.groups.note) sheet.addRow([c.groups.note]);
+    }
+    return book.xlsx.writeBuffer();
+  }
+  const { pdf: doc, regular, bold } = await slipDocument();
+  let page, y;
+  function line(value, font = regular, size = 10, x = 32, limit = 548) {
+    const t = slipText(font, value);
+    page.drawText(t, {
+      font,
+      size: Math.min(size, limit / Math.max(1, font.widthOfTextAtSize(t, 1))),
+      x,
+      y,
+      color: PDFLib.rgb(0.06, 0.22, 0.29),
+    });
+  }
+  for (const [title, h, data] of tabs) {
+    const w = 548 / h.length;
+    function row(values, font) {
+      values.forEach((v, i) =>
+        line(
+          numeric(v) && !Number.isInteger(v)
+            ? display(v, / p$/.test(h[i]) ? 4 : h[i] === "Reliability" ? 3 : 1)
+            : (v ?? "-"),
+          font,
+          10,
+          32 + w * i,
+          w - 5,
+        ),
+      );
+      y -= 17;
+    }
+    function start() {
+      page = doc.addPage([612, 792]);
+      y = 745;
+      line("Class trends   /   " + title, bold, 16);
+      y -= 27;
+      line(examCaution);
+      y -= 18;
+      if (c.groups) {
+        line(groupCaution);
+        y -= 18;
+        line("Groups in order · " + c.pair.map((i) => "Exam " + (i + 1)).join(" and "));
+        y -= 18;
+        if (c.groups.note) {
+          line(c.groups.note);
+          y -= 18;
+        }
+      }
+      row(h, bold);
+    }
+    start();
+    for (const r of data) {
+      if (y < 40) start();
+      row(r, regular);
+    }
+  }
+  return doc.save();
+}
+function examChart(values, label) {
+  const canvasEl = canvas(800, 200),
+    ctx = canvasEl.getContext("2d");
+  canvasEl.setAttribute("role", "img");
+  canvasEl.setAttribute("aria-label", label);
+  const step = 740 / values.length,
+    standing = values.some((v) => v?.diff != null);
+  ctx.fillStyle = "#193654";
+  ctx.font = "18px sans-serif";
+  ctx.textAlign = "center";
+  ctx.strokeStyle = "#96aeb7";
+  ctx.lineWidth = 2;
+  const height = (v) => (standing ? 90 - v * 0.8 : 170 - v * 1.55);
+  ctx.beginPath();
+  ctx.moveTo(30, height(0));
+  ctx.lineTo(770, height(0));
+  ctx.stroke();
+  ctx.strokeStyle = "#09645d";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  values.forEach((v, i) => {
+    const x = 30 + step * (i + 0.5);
+    ctx.fillStyle = "#193654";
+    ctx.fillText(i + 1, x, 195);
+    if (!v) return;
+    if (!standing) {
+      ctx.fillStyle = "#aadbd3";
+      ctx.fillRect(x - 14, height(v.high), 28, height(v.low) - height(v.high));
+    }
+    const y = height(standing ? v.diff : v.avg);
+    ctx.lineTo(x, y);
+    ctx.fillStyle = "#09645d";
+    ctx.fillRect(x - 5, y - 5, 10, 10);
+  });
+  ctx.stroke();
+  return canvasEl;
+}
+let comparison = null;
+function clearExams() {
+  comparison = null;
+  $("compareView").close();
+  $("examFiles").value = "";
+  $("examFiles").disabled = false;
+  for (const id of ["examBody", "examRows", "examStatus"]) $(id).replaceChildren();
+  $("examAdvanced").checked = false;
+  $("examHide").textContent = "Hide names";
+  $("examHide").setAttribute("aria-pressed", "false");
+}
+$("compareOpen").onclick = () => {
+  comparison = {
+    exams: [],
+    aliases: new Map(),
+    sort: {},
+    tab: "Overview",
+    redraw: renderExams,
+    pair: [0, 1],
+  };
+  $("compareView").showModal();
+};
+// Files, dates and groups are gone after leaving, so an Escape must not lose them.
+const leaveExams = () => !comparison?.exams.length || confirm("Leave and clear this comparison?");
+$("compareBack").onclick = () => leaveExams() && clearExams();
+$("compareView").oncancel = (e) => {
+  if (!leaveExams()) e.preventDefault();
+};
+$("compareView").onclose = () => {
+  if (!$("compareView").open) clearExams();
+};
+$("examAdvanced").onchange = renderExams;
+$("examHide").onclick = () => {
+  const c = comparison;
+  c.hide = !c.hide;
+  c.sort = {};
+  $("examHide").textContent = c.hide ? "Show names" : "Hide names";
+  $("examHide").setAttribute("aria-pressed", String(c.hide));
+  renderExams();
+};
+$("examFiles").onchange = async () => {
+  const c = comparison,
+    files = [...$("examFiles").files],
+    errors = [];
+  $("examFiles").value = "";
+  $("examFiles").disabled = true;
+  for (const [i, file] of files.entries()) {
+    if (c !== comparison) return;
+    if (c.exams.length >= 12) {
+      errors.push("Choose up to 12 exams.");
+      break;
+    }
+    $("examStatus").textContent = "Reading workbook " + (i + 1) + " of " + files.length;
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (c !== comparison) return;
+      if (!/\.xlsx$/i.test(file.name) || bytes[0] !== 80 || bytes[1] !== 75)
+        throw Error("Choose an XLSX Results workbook.");
+      if (
+        c.exams.some(
+          (e) => e.bytes.length === bytes.length && e.bytes.every((b, j) => b === bytes[j]),
+        )
+      )
+        throw Error("This workbook was already added.");
+      c.exams.push({ ...readExam(bytes), bytes });
+    } catch (e) {
+      errors.push(
+        "File " +
+          (i + 1) +
+          " · " +
+          (/^(Choose |Check |Practice |There |This workbook |The percent )/.test(e.message)
+            ? e.message
+            : "Cannot read this Results workbook."),
+      );
+    }
+  }
+  if (c !== comparison) return;
+  $("examFiles").disabled = false;
+  $("examStatus").textContent = errors.join(" ");
+  renderExams();
+};
+function renderExams() {
+  const c = comparison;
+  if (!c) return;
+  const root = $("examBody"),
+    es = c.exams,
+    hidden = c.hide,
+    advanced = $("examAdvanced").checked;
+  const person = (p) => (hidden ? "Student " + p.number : p.name || p.id);
+  const name = (e, i) =>
+    hidden
+      ? "Exam " + (i + 1)
+      : i + 1 + " · " + [e.title, e.section, e.date].filter(Boolean).join(" · ");
+  const refresh = () => {
+    c.pair = [0, 1];
+    c.same = false;
+    c.sort = {};
+    renderExams();
+  };
+  function input(e, k, type, i) {
+    if (hidden && type !== "date") return k === "title" ? name(e, i) : "-";
+    const t = node("input");
+    t.type = type;
+    t.value = e[k];
+    t.autocomplete = "off";
+    t.setAttribute("aria-label", k + " for exam " + (i + 1));
+    t.onchange = () => {
+      e[k] = t.value;
+      if (type === "date") {
+        es.sort((a, b) => (a.date || "~").localeCompare(b.date || "~"));
+        refresh();
+      } else renderExams();
+    };
+    return t;
+  }
+  function move(i, d) {
+    const b = button(d < 0 ? "Earlier" : "Later", () => {
+      es.splice(i + d, 0, ...es.splice(i, 1));
+      refresh();
+    });
+    b.disabled = !!es[i].date || !es[i + d] || !!es[i + d].date;
+    return b;
+  }
+  $("examRows").replaceChildren();
+  root.replaceChildren();
+  if (!es.length) return;
+  $("examRows").append(
+    grid(
+      "examOrder",
+      ["Exam", "Title", "Date", "Section or term", "Students", "Questions", "Order", "", ""],
+      es.map((e, i) => [
+        i + 1,
+        input(e, "title", "text", i),
+        input(e, "date", "date", i),
+        input(e, "section", "text", i),
+        e.n,
+        e.questions.length,
+        move(i, -1),
+        move(i, 1),
+        button("Remove", () => {
+          es.splice(i, 1);
+          refresh();
+        }),
+      ]),
+    ),
+  );
+  for (const [i, e] of es.entries()) {
+    if (e.padded)
+      root.append(
+        node(
+          "p",
+          "Exam " + (i + 1) + " · Added leading zeros to " + e.padded + " IDs. Check the matches.",
+          "warn",
+        ),
+      );
+    if (e.missing)
+      root.append(
+        node("p", "Exam " + (i + 1) + " · Left out " + e.missing + " sheets without IDs."),
+      );
+  }
+  if (es.length < 2) return;
+  const { people, warnings } = examPeople(es);
+  c.people = people;
+  const topics = (c.topics =
+    es.filter((e) => [...e.students.values()].some((s) => s.topics.length)).length >= 2
+      ? examTopics(es, c.aliases)
+      : []);
+  if (warnings.length)
+    root.append(
+      node(
+        "p",
+        hidden ? warnings.length + " possible ID or name conflicts." : warnings.join(" • "),
+        "warn",
+      ),
+    );
+  const tabs = node("div", undefined, "actions");
+  const views = ["Overview", "Students", ...(topics.length ? ["Topics"] : []), "Two groups"];
+  if (!views.includes(c.tab)) c.tab = "Overview";
+  if (c.tab === "Two groups") c.used = true;
+  c.groups = c.used ? examGroups(...c.pair.map((i) => es[i]), c.same) : null;
+  for (const v of views) {
+    const b = button(v, () => {
+      c.tab = v;
+      renderExams();
+    });
+    b.setAttribute("aria-pressed", String(c.tab === v));
+    tabs.append(b);
+  }
+  root.append(tabs);
+  const names = es.map(name);
+  const summary = (e, i) => [
+    name(e, i),
+    e.n,
+    examPct(e.avg),
+    examPct(e.median),
+    display(e.sd),
+    display(e.reliability, 3),
+  ];
+  const heads = ["Exam", "Students", "Average", "Median", "Spread (pp)", "Reliability"];
+  function picker(labels, index, caption, fn) {
+    const el = node("select");
+    el.setAttribute("aria-label", caption);
+    labels.forEach((v, i) => el.add(new Option(v, i)));
+    el.selectedIndex = index;
+    if (fn) el.onchange = () => fn(el.selectedIndex);
+    return el;
+  }
+  if (c.tab === "Overview") {
+    const all = people.filter((p) => p.taken === es.length).length;
+    root.append(
+      grid("examOverview", heads, es.map(summary)),
+      node("p", "Average and middle half by exam"),
+      examChart(es, "Class averages with the middle half shaded"),
+      node("p", examCaution),
+      node("h3", all + " took every exam"),
+    );
+    for (const p of people)
+      if (p.taken < es.length)
+        root.append(
+          node("p", person(p) + " missed " + names.filter((_, i) => !p.cells[i]).join(", ")),
+        );
+  }
+  if (c.tab === "Students") {
+    root.append(
+      node(
+        "p",
+        "Average of the exams is the mean percent for exams taken, not a course grade. Standing is percent minus the class average in percentage points (pp). For classes of 10 or more, z expresses that gap in standard deviations.",
+      ),
+      node(
+        "p",
+        "Up or down means the first to last change in z is larger than the usual scatter between two exams. About 1 student in 20 passes this by chance. Students near the top or bottom often move toward the middle.",
+      ),
+    );
+    const data = people.map((p) => {
+      const open = button(person(p), () => {
+        c.selected = p.id;
+        renderExams();
+        $("examDetail").focus();
+      });
+      return {
+        cells: [
+          open,
+          ...(hidden ? [] : [p.id]),
+          ...p.cells.map((s) => examPct(s?.pct)),
+          examPct(p.avg),
+          p.taken,
+          display(p.change),
+          p.flag,
+        ],
+        keys: [
+          person(p),
+          ...(hidden ? [] : [p.id]),
+          ...p.cells.map((s) => s?.pct),
+          p.avg,
+          p.taken,
+          p.change,
+          p.flag,
+        ],
+      };
+    });
+    root.append(
+      grid(
+        "examStudents",
+        [
+          "Name",
+          ...(hidden ? [] : ["ID"]),
+          ...names,
+          "Average of the exams",
+          "Taken",
+          "Standing change (pp)",
+          "Flag",
+        ],
+        data,
+        c,
+      ),
+    );
+    const p = people.find((p) => p.id === c.selected);
+    if (p) {
+      const h = node("h3", person(p));
+      h.id = "examDetail";
+      h.tabIndex = -1;
+      root.append(
+        h,
+        examChart(p.cells, "Standing by exam"),
+        grid(
+          "examHistory",
+          ["Exam", "Percent", "Standing (pp)", "z"],
+          p.cells.map((s, i) => [names[i], examPct(s?.pct), display(s?.diff), display(s?.z)]),
+        ),
+      );
+      for (const t of topics) {
+        const v = t.students.get(p.id);
+        if (v)
+          root.append(
+            node(
+              "p",
+              t.name +
+                " " +
+                tidy(v.points) +
+                " of " +
+                tidy(v.max) +
+                (v.count < 5 ? " · few questions" : ""),
+              v.count < 5 ? "few" : "",
+            ),
+          );
+      }
+    }
+  }
+  if (c.tab === "Topics") {
+    const data = topics.map((t) => {
+      const few = sum(t.cells.map((x) => x.count)) < 5;
+      return [
+        node("span", t.name + (few ? " · few questions" : ""), few ? "few" : ""),
+        ...t.cells.map((v) => (v.max ? percent(v.points / v.max) + " (" + v.count + ")" : "-")),
+      ];
+    });
+    root.append(grid("examTopics", ["Topic", ...names], data));
+    if (topics.length > 1) {
+      const labels = topics.map((t) => t.name),
+        a = picker(labels, 0, "Spelling to join"),
+        b = picker(labels, 1, "Use this spelling");
+      root.append(
+        a,
+        b,
+        button("Join spellings", () => {
+          const from = a.value,
+            to = labels[b.value];
+          for (const [k, v] of c.aliases)
+            if (v.toLowerCase() === labels[from].toLowerCase()) c.aliases.set(k, to);
+          c.aliases.set(labels[from].toLowerCase(), to);
+          renderExams();
+        }),
+        button("Reset spellings", () => {
+          c.aliases.clear();
+          renderExams();
+        }),
+      );
+    }
+  }
+  if (c.tab === "Two groups") {
+    const g = c.groups;
+    c.pair.forEach((i, j) =>
+      root.append(
+        picker(names, i, j ? "Second group" : "First group", (k) => {
+          if (k === c.pair[1 - j]) c.pair.reverse();
+          else c.pair[j] = k;
+          c.same = false;
+          renderExams();
+        }),
+      ),
+    );
+    const box = node("label", "Same exam, different versions "),
+      tick = node("input");
+    tick.type = "checkbox";
+    tick.checked = !!c.same;
+    tick.onchange = () => {
+      c.same = tick.checked;
+      renderExams();
+    };
+    box.prepend(tick);
+    root.append(
+      box,
+      grid(
+        "examGroups",
+        g.small ? heads.slice(0, 3) : heads,
+        c.pair.map((i) => summary(es[i], i).slice(0, g.small ? 3 : heads.length)),
+      ),
+      node("p", groupCaution),
+    );
+    if (numeric(g.d))
+      root.append(
+        node(
+          "p",
+          "First minus second · " +
+            display(g.d) +
+            " pp · 95% Welch range " +
+            display(g.low) +
+            " to " +
+            display(g.high) +
+            " pp",
+        ),
+      );
+    if (g.note) root.append(node("p", g.note));
+    if (advanced && g.rows)
+      root.append(
+        grid(
+          "examItems",
+          ["Question", "First", "Second", "Gap (pp)", "Fisher p", "Holm p"],
+          g.rows.map((r) => [
+            r.q,
+            percent(r.x),
+            percent(r.y),
+            display(100 * r.d),
+            display(r.p, 5),
+            display(r.adjusted, 5),
+          ]),
+        ),
+      );
+  }
+  const files = node("div", undefined, "line");
+  for (const pdf of [false, true])
+    files.append(
+      button(pdf ? "Class trends PDF" : "Comparison workbook", async () => {
+        files.inert = true;
+        try {
+          const data = await comparisonFile(c, pdf);
+          if (c === comparison)
+            await deliver(
+              new File([data], pdf ? "Class-trends.pdf" : "Comparison.xlsx", {
+                type: pdf
+                  ? "application/pdf"
+                  : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+              }),
+            );
+        } catch {
+          if (c === comparison) $("examStatus").textContent = "Could not prepare the file.";
+        } finally {
+          files.inert = false;
+        }
+      }),
+    );
+  root.append(
+    files,
+    node(
+      "small",
+      "The workbook contains names and IDs. The PDF uses exam numbers. Leave personal details out of topic labels.",
+    ),
+  );
+}
+
+// Pending changes live in the current scan only. The question index is
+// canonical for mapped keys and local to the selected version otherwise.
+function changeList(job) {
+  const state = job.dash,
+    version = job.result.version || "common";
+  state.lists ??= new Map();
+  if (!state.lists.has(version)) state.lists.set(version, new Map());
+  return state.lists.get(version);
+}
+function queueChange(job, i, action) {
+  const list = changeList(job);
+  list.set(i, { action, replaced: list.has(i) });
+  dashboard(job);
+  $("changeHeading")?.focus();
+}
+function changePreview(job, list) {
+  const next = rows.slice(),
+    edits = new Map(),
+    skipped = new Map();
+  let count = job.counted;
+  for (const [i, { action }] of list) {
+    const r = resultRules(job)[i];
+    if (!r?.points) skipped.set(i, "Question is no longer counted.");
+    else if (action === "drop" && count === 1) skipped.set(i, "One question must remain.");
+    else if (
+      action !== "drop" &&
+      (r.key === "*" ||
+        (action !== "everyone" &&
+          (r.all || r.accept.includes(action) || !choices().includes(action))))
+    )
+      skipped.set(i, "This key no longer allows that change.");
+    else {
+      if (action === "drop") count--;
+      next[i] = trialRow(job, i, action);
+      edits.set(i, next[i]);
+    }
+  }
+  if (!edits.size) return { edits, skipped };
+  // Build the same plan as Apply, without writing to the editor or job.
+  const config = plan(next),
+    split = versionMatters(config) && !config.mapped;
+  const pooled = job.split && !split;
+  const rules = split ? config.versions[job.result.version].rules : config.rules;
+  const people = pooled ? graded(job) : job.result.people;
+  const students = people.map((s) => {
+    const answers = config.mapped ? s.normalized : s.answers;
+    const values = answers.map((a, i) => earned(a, rules[i])),
+      total = score(answers, rules);
+    return {
+      name: s.name,
+      id: s.id,
+      page: s.page,
+      answers,
+      values,
+      total,
+      score: values.filter((v, i) => rules[i].points && v >= rules[i].points).length,
+      before: s.total,
+      delta: tidy(total - s.total),
+      change: tidy(100 * (total / config.maximum - s.total / job.maximum)),
+    };
+  });
+  const stats = analysis(students, rules, config.weighted).stats;
+  const after = pointStats(stats, config.weighted ? 1 : config.points);
+  // Before the edit there was no common key for a pooled reliability.
+  const before = pooled
+    ? { ...analysis(people, job.rules, true).stats, kr20: null }
+    : job.result.point;
+  function moves(field) {
+    const values = students.map((s) => s[field]);
+    return [
+      values.filter((v) => v > 1e-10).length,
+      values.filter((v) => v < -1e-10).length,
+      Math.max(...values.map(Math.abs)),
+    ];
+  }
+  return {
+    edits,
+    skipped,
+    students,
+    before,
+    after,
+    maximum: config.maximum,
+    points: moves("delta"),
+    percent: moves("change"),
+    pooled,
+  };
+}
+function writeChanges(job, edits, typedKey) {
+  for (const [i, r] of edits) rows[i] = retained[i] = r;
+  const scroll = $("keyRows").scrollTop;
+  keyControls();
+  $("keyRows").scrollTop = scroll;
+  if ($("mode").value === "typed")
+    $("key").value = typedKey ?? rows.map((r) => typed(r.answer)).join("");
+  job.trials = new Set(edits.keys());
+  keyDirty = true;
+  try {
+    refreshKey();
+  } finally {
+    delete job.trials;
+  }
+}
+function applyList(job) {
+  const state = job.dash,
+    list = changeList(job),
+    { edits } = changePreview(job, list);
+  if (!edits.size) return;
+  state.undo = {
+    edits: new Map([...edits.keys()].map((i) => [i, rows[i]])),
+    list,
+    previous: new Map(list),
+    open: state.open,
+    dirty: keyDirty,
+    typed: $("key").value,
+    version: job.result.version,
+  };
+  for (const i of edits.keys()) list.delete(i);
+  writeChanges(job, edits);
+  $("undoTrial")?.focus();
+}
+function undoList(job, undo) {
+  job.dash.undo = null;
+  job.dash.open = undo.open;
+  for (const [i, v] of undo.previous) if (!undo.list.has(i)) undo.list.set(i, v);
+  writeChanges(job, undo.edits, undo.typed);
+  if (undo.version && job.split) {
+    $("versionView").value = undo.version;
+    update(job);
+  }
+  keyDirty = undo.dirty;
+  $("changeHeading")?.focus();
+}
+function showChanges(job, root) {
+  const list = changeList(job);
+  const inactive = [...job.dash.lists].filter(
+    ([key, entries]) => entries.size && (job.split ? key === "common" : key !== "common"),
+  );
+  if (inactive.length)
+    root.append(
+      node(
+        "p",
+        "The version setup changed. Lists from the previous setup are inactive and will not be applied.",
+        "warn",
+      ),
+      button("Clear inactive lists", () => {
+        for (const [, entries] of inactive) entries.clear();
+        dashboard(job);
+      }),
+    );
+  if (!list.size) return;
+  const result = changePreview(job, list),
+    panel = node("div", undefined, "detailBox");
+  const title = node(
+    "h3",
+    "Changes to try" + (job.split ? " · Version " + job.result.version : ""),
+  );
+  title.id = "changeHeading";
+  title.tabIndex = -1;
+  panel.append(title);
+  if ([...list].some(([i, { action }]) => resultRules(job)[i]?.custom?.[action] !== undefined))
+    panel.append(
+      node(
+        "p",
+        "A custom score overrides an added answer. Check the points before applying.",
+        "warn",
+      ),
+    );
+  if (job.split)
+    panel.append(
+      node(
+        "p",
+        "Each version has its own list. Dropping a question sets its points to zero on every version because the key shares point values.",
+        "warn",
+      ),
+    );
+  const entries = [];
+  for (const [i, entry] of list) {
+    const a = entry.action,
+      skip = result.skipped.get(i);
+    const label =
+      a === "everyone" ? "Give everyone credit" : a === "drop" ? "Drop" : "Also accept " + a;
+    const remove = button("Remove", () => {
+      list.delete(i);
+      dashboard(job);
+    });
+    remove.setAttribute("aria-label", "Remove Q" + (i + 1));
+    const single = skip ? null : changePreview(job, new Map([[i, entry]]));
+    entries.push([
+      "Q" + (i + 1),
+      label + (entry.replaced ? " · Replaced earlier change." : ""),
+      remove,
+      ...(single
+        ? [
+            display(single.after.mean),
+            display(single.after.median),
+            display(single.after.sd),
+            display(single.after.kr20, 3),
+            single.maximum,
+            single.percent[0],
+            single.percent[1],
+            display(single.percent[2]),
+          ]
+        : ["Skipped · " + skip, ...Array(7).fill("-")]),
+    ]);
+  }
+  panel.append(
+    node("p", "Each change on its own. Up and Down count students whose percentage changes."),
+    grid(
+      "individualChanges",
+      [
+        "Question",
+        "Change",
+        "",
+        "Average",
+        "Median",
+        "Spread",
+        "Reliability",
+        "Maximum",
+        "Up",
+        "Down",
+        "Largest shift (pp)",
+      ],
+      entries,
+    ),
+  );
+  if (result.students) {
+    if (result.pooled)
+      panel.append(
+        node(
+          "p",
+          "The new keys agree. The preview includes all versions. Separate reliability before pooling is in each version’s results.",
+        ),
+      );
+    const stat = (label, s, max) => [
+      label,
+      display(s.mean),
+      display(s.median),
+      display(s.sd),
+      display(s.kr20, 3),
+      max,
+    ];
+    panel.append(
+      node("h3", "All changes together"),
+      grid(
+        "combinedChanges",
+        ["Points", "Average", "Median", "Spread", "Reliability", "Maximum"],
+        [stat("Before", result.before, job.maximum), stat("After", result.after, result.maximum)],
+      ),
+      grid(
+        "combinedMoves",
+        ["Change", "Up", "Down", "Largest shift"],
+        [
+          ["Points", ...result.points],
+          ["Percentage points", ...result.percent],
+        ].map((r) => [...r.slice(0, 3), display(r[3])]),
+      ),
+    );
+    const hide = job.dash.hide;
+    panel.append(
+      grid(
+        "changeStudents",
+        [hide ? "Page" : "Student", "Before", "After", "Change", "Percentage points"],
+        result.students.map((s) => {
+          const who = hide ? s.page : label(s) || "Page " + s.page;
+          return {
+            cells: [who, ...[s.before, s.total, s.delta, s.change].map((x) => display(x))],
+            keys: [who, s.before, s.total, s.delta, s.change],
+          };
+        }),
+        job.dash,
+      ),
+    );
+  }
+  const actions = node("div", undefined, "actions"),
+    apply = button("Apply all", () => applyList(job), "primary");
+  apply.id = "applyAll";
+  apply.disabled = !result.edits.size;
+  actions.append(
+    apply,
+    button("Clear list", () => {
+      list.clear();
+      dashboard(job);
+    }),
+  );
+  panel.append(actions);
+  root.append(panel);
+}
+
 // Build ordinary local files so the exercise goes through the real reader,
 // roster parser and key editor. No stored scans or separate grading path.
 const practiceLabel = "Practice class";
@@ -8624,6 +9942,7 @@ $("practice").onclick = async () => {
       title: "Change the key after reading",
       steps: [
         "Open a question in `Questions`. Under `Try a change`, select an option such as `Give everyone credit`. Compare the scores before and after. Choose `Apply to key` to keep the change.",
+        "Choose Add to list to try several changes together. Apply all updates the key once. Undo restores it.",
         "To correct a letter directly, choose `Change` to reopen setup, then `Edit key`. Update the question. Use * to give everyone credit.",
         "The scanner scores the sheets again as you edit. Check for new decisions and download fresh files. Earlier downloads stay unchanged.",
       ],
@@ -8683,6 +10002,15 @@ $("practice").onclick = async () => {
         "The key and class average start off. Showing the key can reveal answers to later classes. Adding the marked scan uses a separate page.",
         "Scores by topic follow the question map. Questions worth zero are left out. Topic points include penalties before the exam score is raised to zero.",
         "Check names and IDs before handing out slips. Give each student only their own slip. Keep the class PDF and ZIP private.",
+      ],
+    },
+    compare: {
+      title: "Compare exams",
+      steps: [
+        "Choose Compare exams at the top of the page. Load two to twelve Results workbooks. Set dates or move undated exams into order. Back to grading clears the comparison.",
+        "Check IDs before comparing students. Standing is the gap from that exam's average. Exams differ in difficulty. A plain average across exams is not a course grade.",
+        "Join topic spellings for this view only. Compare groups only on the same exam. Advanced analysis shows question results when their order is known.",
+        "Hide names before projecting. The comparison workbook contains names and IDs. The class trends PDF uses exam numbers and topic labels. Keep labels free of personal details.",
       ],
     },
     limits: {
@@ -8782,6 +10110,8 @@ $("practice").onclick = async () => {
       menu.querySelector("[aria-current]").scrollIntoView({ block: "nearest" });
       dialog.onclose = () => {
         if (dialog.open) return;
+        dialog.onclose = null;
+        search.value = "";
         $("paperGuide").replaceChildren();
         page.replaceChildren();
         menu.replaceChildren();
