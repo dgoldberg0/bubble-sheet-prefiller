@@ -193,6 +193,24 @@ body:has(#guide[open])>:not(#paperGuide),#guide[open]::backdrop{display:none!imp
 #viewfinder.flash::after{content:"";position:absolute;inset:0;background:white;opacity:.65;pointer-events:none}
 #stackBar button{margin:5px}
 @media (orientation:landscape){#target{width:min(68vw,103dvh);aspect-ratio:11/8.5}#camBottom .actions{display:inline-flex}}
+#pairDialog{width:min(930px,96vw);max-height:90dvh;border:0;border-radius:12px;padding:20px;color:var(--ink)}
+#pairDialog::backdrop,#copyChoice::backdrop{background:#10243bad}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;overflow-wrap:anywhere;margin:10px 0}
+.duo canvas{width:100%;display:block}
+.pairScan{height:180px;overflow:auto;border:1px solid var(--rule);margin:8px 0}.pairScan canvas{min-width:600px}
+.pairCard,.duo>strong{padding:16px;border-left:5px solid var(--teal);background:var(--wash);margin:10px 0}
+.answerStrip{display:flex;gap:4px;overflow:auto;padding:4px;margin-bottom:12px}
+.answerStrip button{display:grid;gap:2px;min-width:48px;padding:5px}
+.answerStrip .shared{background:#fff1cd;border:2px solid #825509;color:#472900}
+#copyChoice{max-width:min(94vw,440px);border:1px solid var(--rule);border-radius:12px;color:var(--ink)}
+#keyRows:not(.withTopics) .topicLine>label{display:none}
+#keyRows:not(.withTopics) .topicLine{grid-template-columns:1fr}
+#studentTopics{padding:12px;background:var(--wash);margin:10px 0}
+#slipChoice,#slipProgress{max-width:min(94vw,540px);max-height:90dvh;border:0;border-radius:12px;color:var(--ink);padding:22px}
+#slipChoice::backdrop,#slipProgress::backdrop{background:#10243bad}
+#slipChoice label{margin-top:12px;display:block}
+#slipChoice input{display:inline;width:auto}
+#slipNotes{overflow-wrap:anywhere}
 </style></head>
 <body>
 <header><div class="wrap">
@@ -252,6 +270,7 @@ body:has(#guide[open])>:not(#paperGuide),#guide[open]::backdrop{display:none!imp
 <div class="actions"><h3>Answer key</h3><button id="template">Blank template</button><button id="saveKey" disabled>Save key file</button><button id="saveCSV" disabled>Save question rows CSV</button><small>Use XLSX to keep all scoring settings.</small></div>
 <p class="hint">Enter B for one answer, BD for both, B/D for either or * for everyone. Zero points leaves a question out. Blank settings follow the exam. A custom table overrides the partial credit switch.</p>
 
+<button type="button" id="addTopics" aria-expanded="false" aria-controls="keyRows">Add topics</button>
 <div id="keyRows"></div>
 <div class="line creditHead"><h3>Exam scoring</h3><button type="button" class="guideLink" data-guide="credit" aria-label="Help with exam scoring">Help</button><label>Partial credit<select id="partial"><option value="off">Off</option><option value="on">On</option></select></label><strong id="maximum"></strong></div>
 <div id="creditPanel" hidden>
@@ -278,7 +297,7 @@ body:has(#guide[open])>:not(#paperGuide),#guide[open]::backdrop{display:none!imp
 <div class="line"><h2 tabindex="-1" id="resultTitle">Results</h2><label class="push switch"><input id="advanced" type="checkbox"> Advanced analysis</label>
 <button id="hideNames" aria-pressed="false">Hide names</button></div>
 <p id="privacyMode" hidden>Names, IDs and seats hidden in the dashboard. Sheets, confirmation and files still show them.</p>
-<div id="versionResults" hidden><p>Different keys without a map. View statistics by version. Similarity compares only sheets with the same version.</p><label>Show results for<select id="versionView"></select></label></div>
+<div id="versionResults" hidden><p>Different keys without a map. View statistics by version. Shared mistakes are compared within versions. Printed letters are compared across versions.</p><label>Show results for<select id="versionView"></select></label></div>
 <div role="tablist" aria-label="Results" id="tabs"></div>
 <div id="resultPanel" role="tabpanel">
 <div id="out"></div>
@@ -292,6 +311,7 @@ body:has(#guide[open])>:not(#paperGuide),#guide[open]::backdrop{display:none!imp
 <div class="line"><button id="prevSheet">Previous</button><h3 id="current" aria-live="polite"></h3><button id="nextSheet">Next</button></div>
 <div id="identity"></div>
 <p class="hint">Click a bubble to select it. Click it again to clear it. You can select more than one. You can also select a question and type letters. Use ↑ and ↓ to move between questions.</p>
+<div id="studentTopics" class="line" hidden></div>
 <div id="spread"><div><div id="picture"></div><button id="zoom" aria-pressed="false">Enlarge scan</button></div><div id="questions"></div></div>
 </div></div></div>
 <div class="line downloadHead"><h3>Downloads</h3><button type="button" class="guideLink" data-guide="files" aria-label="Help with downloads">Help</button></div>
@@ -300,12 +320,32 @@ body:has(#guide[open])>:not(#paperGuide),#guide[open]::backdrop{display:none!imp
 <button data-file="gradebook" disabled>Brightspace CSV</button>
 <details id="moreFiles"><summary>More files</summary><div class="actions">
 <button data-file="report" disabled>Class report PDF</button><button data-file="annotated" disabled>Annotated PDF</button>
+<button data-file="slips" disabled>Student slips</button>
+<button data-file="copying" hidden disabled>Copying report PDF</button>
 <button data-file="attendance" disabled>Attendance XLSX</button>
 <button data-file="seating" disabled hidden>Seating PDF</button>
 <label id="flipLabel" hidden><input type="checkbox" id="flip" style="display:inline;width:auto"> Seat 1 on the left</label>
 </div></details></div><div id="saving" role="status" class="notice"></div>
 </section>
 <dialog id="explain" aria-labelledby="term" aria-describedby="definition"><h3 id="term"></h3><p id="definition"></p><button id="closeInfo" autofocus>Close</button></dialog></main>
+<dialog id="slipChoice" aria-label="Student slips"><form id="slipSettings" method="dialog">
+<h2>Student slips</h2>
+<div class="fields two">
+<label>Layout<select id="slipLayout"><option value="two">Two per page with a cut line</option><option value="one">One per page</option></select></label>
+<label>Order<select id="slipOrder"><option value="name">Name</option><option value="id">ID</option><option value="seat">Seat</option><option value="page">Page in the scan</option></select></label>
+</div>
+<label>Files<select id="slipFiles"><option value="pdf">One PDF to print</option><option value="zip">ZIP with one PDF per student</option></select></label>
+<label><input type="checkbox" id="slipKey"> Show the correct answers</label>
+<small>This can reveal the key to later classes if you use the exam again.</small>
+<label><input type="checkbox" id="slipAverage"> Show the class average</label>
+<label><input type="checkbox" id="slipScan"> Add the marked scan after each slip</label>
+<p class="hint">ZIP files, marked scans and long slips use one slip per page. Give each student only their own slip.</p>
+<div id="slipNotes"></div>
+<button value="make" class="primary">Create slips</button> <button value="cancel">Cancel</button>
+</form></dialog>
+<dialog id="slipProgress" aria-label="Preparing slips"><p id="slipStatus" role="status"></p><button id="cancelSlips">Cancel</button></dialog>
+<dialog id="pairDialog" aria-labelledby="pairTitle"><div class="line"><h2 id="pairTitle">Compare sheets</h2><button class="push" onclick="this.closest('dialog').close()">Close</button></div><div id="pairBody"></div></dialog>
+<dialog id="copyChoice" aria-label="Copying report PDF"><form method="dialog"><h2>Copying report PDF</h2><label>Identify students by<select id="copyMode"><option value="pages">Page numbers only</option><option value="names">Names and IDs</option></select></label><p>This is a reason to look, not proof.</p><button value="make" class="primary">Create PDF</button> <button value="cancel">Cancel</button></form></dialog>
 <dialog id="viewfinder" aria-label="Camera">
 <video id="live" playsinline muted></video>
 <div id="target"><i></i><i></i><i></i></div>
@@ -2114,6 +2154,8 @@ function restoreDecisions(job) {
       }
       return q;
     });
+    // Confirm must point to the restored answers, including saved decisions.
+    s.check = s.items.filter((q) => q.status !== "settled");
   }
 }
 function stackUI() {
@@ -2782,7 +2824,7 @@ const numeric = (x) => typeof x === "number" && Number.isFinite(x);
 const display = (x, d = 2) => (numeric(x) ? x.toFixed(d).replace(/^-(0(\.0+)?)$/, "$1") : "-");
 const rounded = (x, d) => (numeric(x) ? Number(x.toFixed(d)) : "-");
 const given = (t) => t !== "-" && t !== "*";
-const screening = "Answer similarity is a screening signal, not evidence.";
+const screening = "This is a reason to look, not proof.";
 function counts(values) {
   const m = new Map();
   for (const v of values) m.set(v, (m.get(v) || 0) + 1);
@@ -3645,6 +3687,8 @@ function workbook(job) {
   }
   if (comp.rows.length) seatTables(book, active, comp, job.weighted);
   keySheets(book, false, true);
+  copyingWorkbook(book, job);
+  topicWorkbook(book, job, active);
   const { options } = job.result;
   const choiceSheet = table(
     book,
@@ -3661,7 +3705,7 @@ function workbook(job) {
     for (const group of groups)
       for (const g of group.topics)
         sheet.addRow([
-          group.version ? group.version + " · " + g.topic : g.topic,
+          (group.version ? group.version + " · " : "") + topicLabel(g.topic),
           g.count,
           g.points,
           g.share,
@@ -4180,6 +4224,10 @@ async function seatingPDF(job, flip) {
 async function output(job, type, flip) {
   const excel = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
   switch (type) {
+    case "slips":
+      return studentSlips(job, job.slipOptions);
+    case "copying":
+      return [await copyingPDF(job, job.anonymous), "_pairs.pdf", "application/pdf"];
     case "report":
       return [await versionReport(job), "_class.pdf", "application/pdf"];
     case "scores":
@@ -4606,7 +4654,7 @@ function parseFile(wb, csv) {
       used.add(name);
     });
   if (errors.length) throw Error(errors.join("\n"));
-  return { loaded, settings, count: versionCount, questions, order };
+  return { loaded, settings, hasTopics: headers.includes("Topic"), count: versionCount, questions, order };
 }
 
 function control(k, value, local = false) {
@@ -4818,6 +4866,7 @@ async function importKey(input) {
       if (id !== loading) return;
       setVersions(parsed.count, parsed.questions, parsed.order);
       rows = parsed.loaded;
+      topicFields(parsed.hasTopics);
       retained = rows.slice();
       const plain = (t) => (t && +t === +t ? String(+t) : t.toLowerCase());
       const changed = Object.keys(exam).filter((k) => plain(parsed.settings[k]) !== plain(exam[k]));
@@ -4870,6 +4919,7 @@ async function importKey(input) {
   }
 }
 function resetKey() {
+  topicFields(false);
   loading++;
   $("keyRows").inert = false;
   rows = [];
@@ -5294,6 +5344,7 @@ function reviewSheets(job, requested = job.current) {
   container.scrollTop = top;
   if (focused) container.querySelector('[data-sheet="' + focused + '"]')?.focus({ preventScroll: true });
   if (!selected) {
+    $("studentTopics").hidden = true;
     $("viewer").hidden = true;
     container.append(node("p", "No matching sheets."));
     return;
@@ -5305,6 +5356,9 @@ function reviewSheets(job, requested = job.current) {
       container.scrollTop + container.clientHeight
   )
     container.scrollTop = active.offsetTop - container.firstChild.offsetTop;
+  const topics = selected.skip || selected.needsVersion || job.invalid ? [] : studentTopics(job, selected);
+  $("studentTopics").hidden = topics?.length === 0;
+  $("studentTopics").replaceChildren(...(topics ? topics.map(t => node("span", topicText(t))) : [node("span", noTopicMap)]));
   $("current").textContent =
     "Page " +
     selected.page +
@@ -5682,7 +5736,8 @@ function questionDetail(job, t) {
   return box;
 }
 function pairPanel(job, details) {
-  const c = comparisons(job),
+  const report = copyingPanel(job, details),
+    c = comparisons(job),
     hide = job.dash.hide;
   const names = new Map(
     job.result.people.map((s) => [
@@ -5722,6 +5777,7 @@ function pairPanel(job, details) {
             "p",
             "Corrected p",
             ...pairHeaders(job),
+            "Sheets",
           ],
           pairs.map((p) => ({
             priority: p.adjusted < 0.05,
@@ -5734,6 +5790,7 @@ function pairPanel(job, details) {
               p.p.toPrecision(3),
               p.adjusted.toPrecision(3) + (p.adjusted < 0.05 ? " *" : ""),
               ...pairCells(p),
+              compareButton(job, report, p),
             ],
           })),
         ),
@@ -6103,7 +6160,7 @@ function dashboard(job) {
           grid(
             "topics",
             topicHeaders,
-            r.topics.map((g) => [g.topic, g.count, g.points, percent(g.share)]),
+            r.topics.map((g) => [topicLabel(g.topic), g.count, g.points, percent(g.share)]),
           ),
         );
         break;
@@ -6277,7 +6334,7 @@ async function classReport(
       const ctx = c.getContext("2d");
       ctx.font = "40px system-ui";
       ctx.fillStyle = "#142842";
-      ctx.fillText(t.topic, 0, 44, 1300);
+      ctx.fillText(topicLabel(t.topic), 0, 44, 1300);
       const image = await pdf.embedPng(c.toDataURL());
       page.drawImage(image, { x: 32, y: 792 - y - 16, width: 330, height: 16 });
       [t.count, t.points, percent(t.share)].forEach((v, j) => write(v, [372, 440, 500][j], y));
@@ -6327,6 +6384,1009 @@ async function classReport(
     Object.entries(guideText),
   );
   return pdf.save();
+}
+
+// Printed positions form a separate family of tests. Do not normalize the
+// answers here, even when a map exists for the ordinary statistics.
+const printedTitle = "Different versions, same letters";
+const quietResult =
+  "No pair stands out. This does not show that nobody copied: this check misses many cases, above all on short exams.";
+const caution = "This is a reason to look, not proof.";
+const alternatives =
+  "Shared study, the same misconception or one popular wrong answer can also explain a match.";
+const nextStep = "Compare the paper sheets and written work. Follow the college's own procedure.";
+const rarity = "A rare shared mistake says more than a popular one. Counts exclude these two students.";
+function printedPairs(students, versions) {
+  const shares = {},
+    odds = {};
+  for (const [v, layout] of Object.entries(versions)) {
+    const group = students.filter((s) => s.version === v);
+    shares[v] = layout.rules.map((_, i) => {
+      const values = group.map((s) => s.answers[i]).filter(given);
+      return new Map(counts(values).map(([a, n]) => [a, n / values.length]));
+    });
+  }
+  const pairs = [];
+  for (const [i, a] of students.entries())
+    for (const b of students.slice(i + 1)) {
+      const v = a.version,
+        w = b.version;
+      if (!v || !w || v === w) continue;
+      const probs = (odds[v + w] ??= shares[v].map((col, q) => {
+        if ([versions[v], versions[w]].some((l) => !l.rules[q].points || l.rules[q].key === "*"))
+          return null;
+        return sum([...col].map(([k, p]) => p * (shares[w][q].get(k) || 0)));
+      }));
+      const dist = [1],
+        items = [];
+      let expected = 0;
+      probs.forEach((p, q) => {
+        if (p === null || !given(a.answers[q]) || !given(b.answers[q])) return;
+        if (a.answers[q] === b.answers[q]) items.push(q + 1);
+        expected += p;
+        dist.push(0);
+        for (let k = dist.length - 1; k > 0; k--) dist[k] = dist[k] * (1 - p) + dist[k - 1] * p;
+        dist[0] *= 1 - p;
+      });
+      pairs.push({
+        a: a.id,
+        b: b.id,
+        items,
+        same_wrong: items.length,
+        both_wrong: dist.length - 1,
+        expected,
+        p: Math.min(1, sum(dist.slice(items.length))),
+      });
+    }
+  adjustPairs(pairs);
+  return pairs;
+}
+function pairIndex(job) {
+  const comp = allComparisons(job),
+    students = [...graded(job)].sort(byID);
+  const cross = job.versions?.B && versionMatters(job);
+  const printed = cross ? printedPairs(students, job.versions) : [];
+  const people = new Map(students.map((s) => [s.id, s]));
+  const index = new Map();
+  job.selectedPairs ??= new Set();
+  for (const [reason, list] of [
+    ["All pairs", comp.pairs],
+    ["Neighbors", comp.neighbors],
+    [printedTitle, printed],
+  ]) {
+    for (const p of list) {
+      const id = p.a + "/" + p.b;
+      if (!index.has(id)) index.set(id, { id, a: people.get(p.a), b: people.get(p.b), reasons: [] });
+      const pair = index.get(id);
+      if (reason === printedTitle) pair.printed = p;
+      else if (reason === "Neighbors") pair.rel = p.rel;
+      else pair.normal = p;
+      if (p.adjusted < 0.05)
+        pair.reasons.push(reason + " (corrected p " + p.adjusted.toPrecision(3) + ")");
+    }
+  }
+  const pairs = [...index.values()],
+    outliers = pairs.filter((p) => p.reasons.length);
+  const unknown = job.sheets.filter((s) => !s.skip && !s.version).length;
+  return {
+    students,
+    index,
+    printed,
+    cross,
+    outliers,
+    excluded: units(unknown, "sheet") + " left out because the version is unknown.",
+    summary: outliers.length
+      ? units(outliers.length, "pair") + (outliers.length === 1 ? " stands" : " stand") + " out."
+      : quietResult,
+  };
+}
+function pairLabel(s, hide) {
+  return hide ? "Page " + s.page : [s.name, s.id, s.seat].filter(Boolean).join(" · ");
+}
+function pairReason(pair) {
+  return pair.reasons.join(" · ") || "Added by you. It does not stand out on its own.";
+}
+function pairDetail(job, report, pair) {
+  const { a, b, normal, printed } = pair;
+  // Mapped papers with different versions have both comparisons. Say both,
+  // because either one can be the reason that the pair stands out.
+  const said = (p, start, end) =>
+    p &&
+    start + p.items.length + " of " + p.both_wrong + end + " About " + display(p.expected, 1) + " would be expected.";
+  const facts = [
+    said(printed, "They marked the same letters on ", " questions both answered."),
+    said(normal, "They gave the same wrong answer on ", " questions both missed."),
+  ].filter(Boolean);
+  const x = a.pos,
+    y = b.pos;
+  const rel =
+    pair.rel ||
+    (!x || !y
+      ? "Seats unknown"
+      : Math.max(Math.abs(x.r - y.r), Math.abs(x.c - y.c)) !== 1
+        ? "Not next to each other"
+        : x.r === y.r
+          ? "Side by side"
+          : x.c === y.c
+            ? "Front/back"
+            : "Diagonal");
+  const group = report.students.filter(
+    (s) => s !== a && s !== b && (!job.split || s.version === a.version),
+  );
+  const matches = [];
+  // Report normalized shared mistakes even if the printed strip also
+  // highlights a different set of matches on two mapped papers.
+  for (const q of normal?.items || []) {
+    const i = q - 1,
+      ix = (s) => (job.mapped ? s.layout.map[i].index : i);
+    const u = ix(a),
+      v = ix(b),
+      answer = a.normalized[i];
+    const other = group.filter((s) => s.normalized[i] === answer).length;
+    matches.push({
+      u,
+      v,
+      other,
+      answers: a.answers[u] + " / " + b.answers[v],
+      key: a.layout.rules[u].key + " / " + b.layout.rules[v].key,
+      count: other + " of " + group.length + " others",
+    });
+  }
+  // Without a map, compare only the printed positions. A matching
+  // letter may be correct on one version but wrong on the other.
+  if (printed && !normal) {
+    const others = report.students.filter((s) => s !== a && s !== b && s.version);
+    for (const q of printed.items) {
+      const i = q - 1,
+        answer = a.answers[i],
+        left = a.layout.rules[i],
+        right = b.layout.rules[i];
+      if (full(answer, left) || full(answer, right)) continue;
+      const other = others.filter((s) => s.answers[i] === answer).length;
+      matches.push({
+        u: i,
+        v: i,
+        other,
+        answers: answer + " / " + answer,
+        key: left.key + " / " + right.key,
+        count: other + " of " + others.length + " others",
+      });
+    }
+  }
+  matches.sort((l, r) => l.other - r.other || l.u - r.u);
+  const strip = a.answers.map((ans, i) => ({
+    a: ans,
+    b: b.answers[i],
+    hit: printed ? printed.items.includes(i + 1) : matches.some((m) => m.u === i),
+  }));
+  return {
+    fact: facts.join(" "),
+    facts,
+    rel,
+    matches,
+    strip,
+    legend: printed ? "= Same printed letters" : "= Same wrong answer",
+  };
+}
+function copyingWorkbook(book, job) {
+  if (!job.versions.B || !versionMatters(job)) return;
+  const r = pairIndex(job);
+  // Excel limits worksheet tabs to 31 characters. Keep the full title in A1.
+  const sheet = table(
+    book,
+    "Different versions same letters",
+    [
+      "First ID",
+      "Second ID",
+      "Version 1",
+      "Version 2",
+      "Same letters",
+      "Compared",
+      "Expected",
+      "p",
+      "Corrected p",
+    ],
+    [17, 17, 13, 13, 14, 14, 15, 16, 16],
+    printedTitle + ". " + r.excluded + " " + caution,
+  );
+  for (const p of r.printed) {
+    const { a, b } = r.index.get(p.a + "/" + p.b);
+    sheet.addRow([
+      p.a,
+      p.b,
+      a.version,
+      b.version,
+      p.items.length,
+      p.both_wrong,
+      p.expected,
+      p.p,
+      p.adjusted,
+    ]);
+  }
+}
+function compareButton(job, r, p) {
+  return button("Compare sheets", () => showPair(job, r, r.index.get(p.a + "/" + p.b)));
+}
+function copyingPanel(job, root) {
+  const r = pairIndex(job),
+    hide = job.dash.hide;
+  root.append(node("h3", r.summary), node("strong", caution), node("p", alternatives + " " + nextStep));
+  for (const pair of r.outliers) {
+    const card = node("article", undefined, "pairCard");
+    card.append(
+      node("strong", pairLabel(pair.a, hide) + " and " + pairLabel(pair.b, hide)),
+      node("p", pairReason(pair)),
+      node("p", pairDetail(job, r, pair).fact),
+      button("Compare sheets", () => showPair(job, r, pair)),
+    );
+    root.append(card);
+  }
+  if (r.cross) {
+    root.append(
+      node("h3", printedTitle),
+      node(
+        "p",
+        r.excluded +
+          " Matches include right and wrong letters. The correction covers only pairs with different versions.",
+      ),
+    );
+    if (r.printed.length)
+      root.append(
+        grid(
+          "printedPairs",
+          ["First", "Second", "Same letters", "Compared", "Expected", "p", "Corrected p", "Sheets"],
+          r.printed.map((p) => {
+            const { a, b } = r.index.get(p.a + "/" + p.b);
+            return {
+              priority: p.adjusted < 0.05,
+              cells: [
+                pairLabel(a, hide),
+                pairLabel(b, hide),
+                p.items.length,
+                p.both_wrong,
+                display(p.expected),
+                p.p.toPrecision(3),
+                p.adjusted.toPrecision(3),
+                compareButton(job, r, p),
+              ],
+            };
+          }),
+        ),
+      );
+  }
+  return r;
+}
+function pairIdentity(s, hide) {
+  return [pairLabel(s, hide), s.version && "Version " + s.version, "Score " + s.total]
+    .filter(Boolean)
+    .join(" · ");
+}
+function showPair(job, r, pair) {
+  const d = $("pairDialog"),
+    body = $("pairBody"),
+    hide = job.dash.hide,
+    { a, b } = pair;
+  const info = pairDetail(job, r, pair),
+    duo = node("div", undefined, "duo"),
+    strip = node("div", undefined, "answerStrip"),
+    images = node("div", undefined, "duo");
+  for (const s of [a, b]) duo.append(node("strong", pairIdentity(s, hide)));
+  const toggle = button("", () => {
+    if (job.selectedPairs.has(pair.id)) job.selectedPairs.delete(pair.id);
+    else job.selectedPairs.add(pair.id);
+    refresh();
+  });
+  function refresh() {
+    toggle.textContent = job.selectedPairs.has(pair.id) ? "Remove from report" : "Add to report";
+  }
+  refresh();
+  body.replaceChildren(
+    duo,
+    node("p", info.rel),
+    node("strong", info.fact),
+    node("p", caution),
+    node("p", info.legend + " · First answer above second."),
+    strip,
+  );
+  let serial = 0;
+  const clearImages = () => {
+    images.querySelectorAll("canvas").forEach(release);
+    images.replaceChildren();
+  };
+  async function jump(u, v) {
+    const stamp = ++serial;
+    clearImages();
+    try {
+      for (const [s, i] of [
+        [a, u],
+        [b, v],
+      ]) {
+        const c = await render(job.pdf, s.page, 150, s.flip);
+        try {
+          if (!d.open || stamp !== serial) return;
+          const row = answerCrop(c, job, s, i);
+          const box = node("div");
+          box.append(node("strong", "Q" + (i + 1)), row);
+          if (!hide) {
+            const pane = node("div", undefined, "pairScan");
+            pane.tabIndex = 0;
+            const preview = canvas(c.width, c.height);
+            const ctx = preview.getContext("2d");
+            ctx.drawImage(c, 0, 0);
+            const pts = job.form.rows[i].map((xy) => at(s.m, xy));
+            const [x, y] = pts[0];
+            ctx.strokeStyle = "#962248";
+            ctx.lineWidth = 4;
+            ctx.strokeRect(x - 20, y - 21, pts.at(-1)[0] - x + 40, 42);
+            pane.append(preview);
+            box.append(pane);
+            images.append(box);
+            pane.scrollTop = (y * preview.clientWidth) / c.width - pane.clientHeight / 2;
+            pane.scrollLeft = (x * preview.clientWidth) / c.width - 12;
+          } else images.append(box);
+        } finally {
+          release(c);
+        }
+      }
+      images.scrollIntoView({ block: "nearest" });
+    } catch {
+      if (d.open) images.textContent = "Could not show the scans.";
+    }
+  }
+  info.strip.forEach((item, i) => {
+    const el = button("", () => {
+      jump(i, i);
+    });
+    el.append(
+      node("small", "Q" + (i + 1)),
+      node("span", item.a),
+      node("span", item.b),
+      node("strong", item.hit ? "=" : " "),
+    );
+    if (item.hit) el.classList.add("shared");
+    strip.append(el);
+  });
+  body.append(
+    button("Show scans", () => {
+      jump(0, 0);
+    }),
+    images,
+  );
+  if (info.matches.length) {
+    body.append(
+      node("h3", "Shared wrong answers"),
+      node("p", rarity),
+      grid(
+        "sharedRows",
+        ["Questions", "Answers", "Keys", "Same choice"],
+        info.matches.map((m) => [
+          button("Q" + (m.u + 1) + " / Q" + (m.v + 1), () => {
+            jump(m.u, m.v);
+          }),
+          m.answers,
+          m.key,
+          m.count,
+        ]),
+      ),
+    );
+  }
+  if (pair.reasons.length) body.append(node("p", "Included in the report. " + pairReason(pair)));
+  else body.append(toggle);
+  d.onclose = () => {
+    serial++;
+    clearImages();
+    body.replaceChildren();
+  };
+  d.showModal();
+  d.scrollTop = 0;
+}
+function answerCrop(c, job, s, i) {
+  // Only copy the answer bubbles, never the name box, seat or ID grid.
+  const points = job.form.rows[i].map((xy) => at(s.m, xy));
+  const x = points[0][0] - 16,
+    y = Math.min(...points.map((p) => p[1])) - 16;
+  const out = canvas(points.at(-1)[0] + 16 - x, Math.max(...points.map((p) => p[1])) + 16 - y);
+  out.getContext("2d").drawImage(c, -x, -y);
+  return out;
+}
+// Plain PDF text without embedding any source page, annotations or metadata.
+function printable(font, value) {
+  return [...String(value)]
+    .map((ch) => {
+      try {
+        font.encodeText(ch);
+        return ch;
+      } catch {
+        return ch
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^ -~]/gu, "?");
+      }
+    })
+    .join("");
+}
+async function copyingPDF(job, hide) {
+  const r = pairIndex(job),
+    pairs = [...r.index.values()].filter((p) => p.reasons.length || job.selectedPairs.has(p.id));
+  const doc = await PDFLib.PDFDocument.create(),
+    { regular, bold } = await versionFonts(doc);
+  let page, y, heading;
+  function text(value, x, top, size = 10, font = regular, width = 540) {
+    const str = printable(font, value);
+    size = Math.min(size, width / Math.max(1, font.widthOfTextAtSize(str, 1)));
+    page.drawText(str, { x, y: 792 - top - size, size, font });
+  }
+  function start(name) {
+    heading = name;
+    page = doc.addPage([612, 792]);
+    text(name, 36, 32, 18, bold);
+    text(caution, 36, 754, 10, bold);
+    text(doc.getPageCount(), 545, 754);
+    y = 69;
+  }
+  function room(n) {
+    if (y + n > 737) start(heading);
+  }
+  function line(str, font = regular, size = 10) {
+    room(size + 7);
+    text(str, 36, y, size, font);
+    y += size + 7;
+  }
+  if (job.practice) doc.setTitle(practiceLabel);
+  start("Possible copying report");
+  if (job.practice) line(practiceLabel + ". Made-up sheets.", bold);
+  line(hide ? "Exam · Page numbers only" : job.title, bold, 14);
+  line(
+    new Date().toLocaleDateString() +
+      "   |   " +
+      units(r.students.length, "student") +
+      "   |   " +
+      units(r.index.size, "pair") +
+      " compared",
+  );
+  y += 10;
+  line("The check compares shared wrong answers with what the class's mistakes would predict.");
+  line("It adjusts for the number of pairs checked, separately for the whole group and for neighbors.");
+  if (r.cross) {
+    line("Across versions it also checks identical printed letters, including correct answers.");
+    line(r.excluded);
+  }
+  line(
+    "A pair stands out with a corrected p below 0.05. Short exams and partial copying are easy to miss.",
+  );
+  line(alternatives);
+  line(nextStep);
+  y += 12;
+  line(r.summary, bold, 12);
+  for (const [i, pair] of pairs.entries()) {
+    room(42);
+    line(i + 1 + ". " + pairLabel(pair.a, hide) + " and " + pairLabel(pair.b, hide), bold);
+    line(pairReason(pair));
+  }
+  for (const [i, pair] of pairs.entries()) {
+    if (job !== session) throw Error("Session ended.");
+    $("saving").textContent = "Preparing pair " + (i + 1) + " of " + pairs.length;
+    await pause();
+    const { a, b } = pair,
+      info = pairDetail(job, r, pair);
+    start("Pair " + (i + 1) + "   /   " + pairs.length);
+    line("1    " + pairIdentity(a, hide), bold, 12);
+    line("2    " + pairIdentity(b, hide), bold, 12);
+    line(pairReason(pair));
+    info.facts.forEach((fact) => line(fact));
+    if (!hide) {
+      line("Seats · " + info.rel);
+      if (a.pos && b.pos) {
+        const seats = r.students.filter((s) => s.pos);
+        for (const [j, s] of [a, b].entries()) {
+          for (let dr = -1; dr <= 1; dr++)
+            for (let dc = -1; dc <= 1; dc++) {
+              const at = seats.find((t) => t.pos.r === s.pos.r + dr && t.pos.c === s.pos.c + dc);
+              const x = 36 + j * 270 + (dc + 1) * 83,
+                top = y + (dr + 1) * 18;
+              page.drawRectangle({
+                x,
+                y: 792 - top - 17,
+                width: 81,
+                height: 17,
+                borderWidth: 0.5,
+                borderColor: PDFLib.rgb(0.5, 0.5, 0.5),
+              });
+              if (at)
+                text(
+                  (at === a ? "1: " : at === b ? "2: " : "") + at.pos.code,
+                  x + 6,
+                  top + 2,
+                  10,
+                  at === a || at === b ? bold : regular,
+                  70,
+                );
+            }
+        }
+        y += 64;
+      }
+    }
+    line("Printed questions   |   " + info.legend, bold);
+    for (let k = 0; k < info.strip.length; k += 12) {
+      room(55);
+      for (const [j, item] of info.strip.slice(k, k + 12).entries()) {
+        const x = 36 + j * 45;
+        text("Q" + (k + j + 1) + (item.hit ? " =" : ""), x, y, 10, bold);
+        text(item.a, x, y + 14, 10, regular, 42);
+        text(item.b, x, y + 27, 10, regular, 42);
+      }
+      y += 47;
+    }
+    if (!info.matches.length) continue;
+    line("Shared wrong answers", bold, 13);
+    line(rarity);
+    const pictures = [];
+    try {
+      for (const s of [a, b]) pictures.push(await render(job.pdf, s.page, 150, s.flip));
+      for (const m of info.matches) {
+        room(63);
+        line(
+          "Q" +
+            (m.u + 1) +
+            " / Q" +
+            (m.v + 1) +
+            "     Answers " +
+            m.answers +
+            "     Keys " +
+            m.key +
+            "     " +
+            m.count +
+            " chose it",
+          bold,
+        );
+        for (const [j, s] of [a, b].entries()) {
+          const c = answerCrop(pictures[j], job, s, j ? m.v : m.u);
+          try {
+            const img = await doc.embedPng(c.toDataURL("image/png"));
+            const width = Math.min(220, (c.width * 72) / 150),
+              height = (width * c.height) / c.width;
+            page.drawImage(img, { x: 36 + j * 264, y: 792 - y - height, width, height });
+          } finally {
+            release(c);
+          }
+        }
+        y += 34;
+      }
+    } finally {
+      pictures.forEach(release);
+    }
+  }
+  return doc.save();
+}
+function askFile(id) {
+  const d = $(id);
+  return new Promise((resolve) => {
+    d.onclose = () => resolve(d.returnValue === "make");
+    d.returnValue = "";
+    d.showModal();
+  });
+}
+
+// Student topic totals use the same normalized answers as score(), before
+// the whole-exam zero floor. A topic always belongs to its A question.
+const topicLabel = (t) => (t === "No topic" ? "Questions without a topic" : t);
+const noTopicMap = "Topic scores need a question map when versions have different keys.";
+function studentTopics(job, s) {
+  if (!job.rules.some((r) => r.points && r.topic)) return [];
+  if (!job.mapped && versionMatters(job)) return null;
+  const groups = new Map();
+  job.rules.forEach((r, i) => {
+    if (!r.points) return;
+    const name = r.topic || "No topic",
+      key = name.toLowerCase();
+    if (!groups.has(key))
+      groups.set(key, { name: topicLabel(name), count: 0, right: 0, points: 0, max: 0 });
+    const t = groups.get(key),
+      value = earned(s.normalized[i], r);
+    t.count++;
+    t.right += Number(value >= r.points);
+    t.points = tidy(t.points + value);
+    t.max = tidy(t.max + r.points);
+  });
+  return [...groups.values()];
+}
+function topicText(t) {
+  return (
+    t.name +
+    " " +
+    t.right +
+    " of " +
+    t.count +
+    (t.max === t.count && t.points === t.right ? "" : " · " + t.points + " of " + t.max + " points")
+  );
+}
+function topicWorkbook(book, job, students) {
+  if (!students.length || !studentTopics(job, students[0])?.length) return;
+  const sheet = table(
+    book,
+    "Student Topics",
+    ["Page", "Student ID", "Name", "Version", "Topic", "Right", "Count", "Points", "Possible"],
+    [10, 17, 30, 12, 36, 12, 12, 14, 14],
+  );
+  for (const s of students)
+    for (const t of studentTopics(job, s))
+      sheet.addRow([s.page, s.id, s.name, s.version, t.name, t.right, t.count, t.points, t.max]);
+}
+function topicFields(on) {
+  $("addTopics").setAttribute("aria-expanded", String(on));
+  $("addTopics").textContent = on ? "Hide topics" : "Add topics";
+  $("keyRows").classList.toggle("withTopics", on);
+}
+// This is the same WinAnsi fallback as the prefiller. Use the original
+// Unicode string in ZIP entry names even when Helvetica lacks a glyph.
+function slipText(font, value) {
+  const set = new Set(font.getCharacterSet());
+  const use = (c) => set.has(c.codePointAt(0));
+  return [...String(value).normalize("NFC")]
+    .map((c) =>
+      use(c)
+        ? c
+        : [...({ ł: "l", Ł: "L", đ: "d", Đ: "D", ı: "i" }[c] || c.normalize("NFD"))]
+            .filter(use)
+            .join(""),
+    )
+    .join("");
+}
+async function slipDocument() {
+  const pdf = await PDFLib.PDFDocument.create();
+  pdf.setCreationDate(new Date(0));
+  pdf.setModificationDate(new Date(0));
+  return { pdf, ...(await versionFonts(pdf)) };
+}
+async function chooseSlips(job) {
+  const people = graded(job),
+    seen = new Set(people.map((s) => s.id));
+  const missing = job.roster.filter((s) => !seen.has(s.id));
+  const { bold } = await slipDocument();
+  if (session !== job) return false;
+  const changed = people.filter(
+    (s) => s.name && slipText(bold, s.name) !== s.name.normalize("NFC"),
+  );
+  const notes = $("slipNotes");
+  notes.replaceChildren();
+  const hidden = job.dash.hide;
+  if (missing.length)
+    notes.append(
+      node(
+        "p",
+        "No sheet, no slip · " +
+          (hidden ? missing.length + " students" : missing.map(label).join(", ")),
+      ),
+    );
+  if (changed.length)
+    notes.append(
+      node(
+        "p",
+        "Some letters cannot be printed. Check these slips · " +
+          changed.map((s) => (hidden ? "Page " + s.page : label(s))).join(", "),
+        "warn",
+      ),
+    );
+  if (!studentTopics(job, people[0])) notes.append(node("p", noTopicMap));
+  $("slipSettings").reset();
+  $("slipOrder").value = job.roster.length ? "name" : "page";
+  if (!(await askFile("slipChoice")) || session !== job) return false;
+  job.slipOptions = {
+    order: $("slipOrder").value,
+    key: $("slipKey").checked,
+    average: $("slipAverage").checked,
+    scan: $("slipScan").checked,
+    zip: $("slipFiles").value === "zip",
+    two: $("slipLayout").value === "two",
+  };
+  return true;
+}
+function slipValue(s, i) {
+  const answer = s.answers[i],
+    r = s.layout.rules[i],
+    v = s.values[i];
+  return !r.points
+    ? "Not counted"
+    : answer === "-"
+      ? "Blank"
+      : v >= r.points
+        ? "Right"
+        : v > 0
+          ? "Partly right"
+          : "Wrong";
+}
+// Lay out text before committing it to a page. Long headings or many
+// topics can push the next slip to a fresh sheet.
+function slipLayout(doc, job, s, opt) {
+  const { regular, bold } = doc,
+    lines = [],
+    bars = [];
+  const width = (font, str, size) => sum([...str].map((c) => font.widthOfTextAtSize(c, size)));
+  function put(value, x, y, size, font = regular, limit = 548) {
+    const str = slipText(font, value);
+    const scale = Math.min(1, limit / Math.max(1, width(font, str, size)));
+    lines.push({ str, x, y, size: size * scale, font });
+  }
+  let y = 21;
+  function heading(value, size, limit) {
+    let str = "";
+    for (const c of slipText(bold, value)) {
+      if (str && width(bold, str + c, size) > limit) {
+        const space = str.lastIndexOf(" ");
+        const end = space > 0 ? space : str.length;
+        put(str.slice(0, end), 32, y, size, bold, limit);
+        str = str.slice(end).trimStart();
+        y += size + 3;
+      }
+      str += c;
+    }
+    if (str) {
+      put(str, 32, y, size, bold, limit);
+      y += size + 3;
+    }
+  }
+  heading(job.title, 13, 548);
+  heading(s.name || "Page " + s.page, 12, 548);
+  const identity = [
+    s.id,
+    s.seat && "Seat " + s.seat,
+    s.version && "Version " + s.version,
+    s.name && "Page " + s.page,
+  ].filter(Boolean);
+  put(identity.join("   /   "), 32, y, 10);
+  y += 15;
+  const scoreLine =
+    s.total + " of " + job.maximum + " points   ·   " + percent(s.total / job.maximum);
+  put(scoreLine, 32, y, 12, bold, 300);
+  if (opt.average) {
+    const people = graded(job);
+    put(
+      "Class average " + percent(mean(people.map((p) => p.total)) / job.maximum),
+      340,
+      y,
+      10,
+      regular,
+      236,
+    );
+  }
+  y += 19;
+  const topics = studentTopics(job, s) || [];
+  const wide = topics.some((t) => width(regular, slipText(regular, topicText(t)), 9) > 263);
+  const across = wide && topics.length <= 24 ? 1 : 2;
+  topics.forEach((t, i) =>
+    put(
+      topicText(t),
+      32 + (i % across) * 276,
+      y + Math.floor(i / across) * 12,
+      9,
+      regular,
+      across === 1 ? 545 : 264,
+    ),
+  );
+  y += Math.ceil(topics.length / across) * 12 + (topics.length ? 6 : 0);
+  const n = Math.ceil(s.answers.length / 2);
+  const compact = opt.two && !opt.zip && !opt.scan && y + 10 * (n + 1) + 25 <= 396;
+  const step = compact ? Math.min(12, Math.floor((371 - y) / (n + 1))) : 16;
+  const size = Math.min(11, step - 1);
+  for (let col = 0; col < 2; col++) {
+    const start = col * n;
+    if (start >= s.answers.length) break;
+    const x = 32 + col * 280;
+    function row(j, values) {
+      const positions = opt.key ? [0, 24, 81, 136, 191, 264] : [0, 28, 100, 171, 264];
+      values.forEach((v, k) =>
+        put(
+          v,
+          x + positions[k],
+          y + j * step,
+          size,
+          j === 0 ? bold : regular,
+          positions[k + 1] - 5,
+        ),
+      );
+    }
+    row(0, ["Q", "Answer", ...(opt.key ? ["Key"] : []), "Points", "Result"]);
+    for (let i = start; i < Math.min(start + n, s.answers.length); i++) {
+      const rule = s.layout.rules[i];
+      row(i - start + 1, [
+        i + 1,
+        s.answers[i],
+        ...(opt.key ? [rule.key] : []),
+        s.values[i],
+        slipValue(s, i),
+      ]);
+    }
+  }
+  bars.push(y - 3);
+  y += (n + 1) * step + 5;
+  put("- Blank     * Multiple marks", 32, y, 8);
+  y += 20;
+  return {
+    height: y,
+    draw(page, offset) {
+      const factor = Math.min(1, 755 / y);
+      const ink = PDFLib.rgb(0.07, 0.17, 0.26),
+        accent = PDFLib.rgb(0.04, 0.36, 0.34);
+      for (const line of lines) {
+        page.drawText(line.str, {
+          x: line.x,
+          y: 792 - offset - (line.y + line.size) * factor,
+          size: line.size * factor,
+          font: line.font,
+          color: line.font === bold ? accent : ink,
+        });
+      }
+      for (const bar of bars)
+        page.drawLine({
+          start: { x: 32, y: 792 - offset - bar * factor },
+          end: { x: 576, y: 792 - offset - bar * factor },
+          color: accent,
+          thickness: 0.8,
+        });
+    },
+  };
+}
+// Student scans use only this page and awarded points. Never draw an
+// instructor annotation and then cover it: hidden objects survive in PDFs.
+async function slipScan(doc, job, s, showKey) {
+  const c = await render(job.pdf, s.page, 150, s.flip);
+  try {
+    const ctx = c.getContext("2d");
+    s.answers.forEach((answer, i) => {
+      const row = job.form.rows[i],
+        rule = s.layout.rules[i];
+      const [x, y] = at(s.m, row.at(-1));
+      textAt(ctx, s.values[i] + " pt", x + 20, y + 5, 14, 60, "#112b47", true);
+      if (showKey)
+        row.forEach((xy, j) => {
+          if (!rule.key.includes(letters[j])) return;
+          const [u, v] = at(s.m, xy);
+          ctx.beginPath();
+          ctx.arc(u, v, xy[2] * S + 3, 0, Math.PI * 2);
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "#05613e";
+          ctx.stroke();
+        });
+    });
+    await addImage(doc.pdf, c);
+  } finally {
+    release(c);
+  }
+}
+function slipFilename(s, used) {
+  const name = (s.name || "Page " + s.page)
+    .replace(/,/g, " ")
+    .replace(/[<>:"/\\|?*\x00-\x1f]/g, "_")
+    .replace(/\s+/g, " ")
+    .trim();
+  const encoder = new TextEncoder();
+  let stem = "";
+  for (const c of name) {
+    if (encoder.encode(stem + c).length > 220) break;
+    stem += c;
+  }
+  const base = stem + " - " + s.id;
+  let file = base + ".pdf",
+    i = 2;
+  while (used.has(file.toLowerCase())) file = base + " (" + i++ + ").pdf";
+  used.add(file.toLowerCase());
+  return file;
+}
+// Stored ZIP entries, UTF-8 filenames, CRC-32, no paths or extra fields.
+function storedZip(entries) {
+  const crcTable = Uint32Array.from({ length: 256 }, (_, i) => {
+    for (let j = 0; j < 8; j++) i = (i >>> 1) ^ (i & 1 ? 0xedb88320 : 0);
+    return i;
+  });
+  const local = [],
+    central = [];
+  let offset = 0,
+    length = 0;
+  function record(n, fields) {
+    const b = new Uint8Array(n),
+      d = new DataView(b.buffer);
+    for (const [i, v, size] of fields)
+      if (size === 4) d.setUint32(i, v, true);
+      else d.setUint16(i, v, true);
+    return b;
+  }
+  for (const [filename, bytes] of entries) {
+    const name = new TextEncoder().encode(filename);
+    let crc = -1;
+    for (const b of bytes) crc = crcTable[(crc ^ b) & 255] ^ (crc >>> 8);
+    const fields = [
+      [4, 20],
+      [6, 2048],
+      [12, 33],
+      [14, ~crc, 4],
+      [18, bytes.length, 4],
+      [22, bytes.length, 4],
+      [26, name.length],
+    ];
+    local.push(record(30, [[0, 0x04034b50, 4], ...fields]), name, bytes);
+    central.push(
+      record(46, [
+        [0, 0x02014b50, 4],
+        [4, 20],
+        ...fields.map(([i, v, n]) => [i + 2, v, n]),
+        [42, offset, 4],
+      ]),
+      name,
+    );
+    offset += 30 + name.length + bytes.length;
+    length += 46 + name.length;
+  }
+  if (entries.length > 65535 || offset + length > 0xffffffff)
+    throw Error("ZIP too large. Save without scans.");
+  const end = record(22, [
+    [0, 0x06054b50, 4],
+    [8, entries.length],
+    [10, entries.length],
+    [12, length, 4],
+    [16, offset, 4],
+  ]);
+  return new Blob([...local, ...central, end], { type: "application/zip" });
+}
+async function studentSlips(job, opt) {
+  const people = [...graded(job)],
+    entries = [],
+    used = new Set();
+  people.sort((a, b) =>
+    opt.order === "page"
+      ? a.page - b.page
+      : (a[opt.order] || "").localeCompare(b[opt.order] || "", undefined, {
+          numeric: opt.order === "seat",
+        }) || byID(a, b),
+  );
+  let doc,
+    page,
+    half = false;
+  const dialog = $("slipProgress");
+  let cancelled = false;
+  dialog.oncancel = (event) => {
+    event.preventDefault();
+    cancelled = true;
+  };
+  $("cancelSlips").onclick = () => (cancelled = true);
+  const check = () => {
+    if (cancelled || job !== session) throw Error("Cancelled.");
+  };
+  dialog.showModal();
+  try {
+    for (const [index, s] of people.entries()) {
+      $("slipStatus").textContent = "Preparing slip " + (index + 1) + " of " + people.length;
+      await pause();
+      check();
+      if (!doc || opt.zip) doc = await slipDocument();
+      const layout = slipLayout(doc, job, s, opt);
+      const small = opt.two && !opt.scan && !opt.zip && layout.height <= 396;
+      if (!small || !half) page = doc.pdf.addPage([612, 792]);
+      if (small && !half)
+        page.drawLine({
+          start: { x: 18, y: 396 },
+          end: { x: 594, y: 396 },
+          dashArray: [4, 4],
+          thickness: 0.5,
+        });
+      layout.draw(page, small && half ? 396 : 0);
+      half = small && !half;
+      if (opt.scan) await slipScan(doc, job, s, opt.key);
+      check();
+      if (opt.zip) entries.push([slipFilename(s, used), await doc.pdf.save()]);
+    }
+    await pause();
+    check();
+    const data = opt.zip ? storedZip(entries) : await doc.pdf.save();
+    check();
+    return [
+      data,
+      opt.zip ? "_slips.zip" : "_slips.pdf",
+      opt.zip ? "application/zip" : "application/pdf",
+    ];
+  } finally {
+    dialog.close();
+    dialog.oncancel = $("cancelSlips").onclick = null;
+  }
 }
 
 // Folding keeps the original controls, file inputs and review state alive.
@@ -6791,6 +7851,7 @@ $("saveCSV").onclick = saveKeyCSV;
 $("saveKey").onclick = () => saveKey(false);
 $("template").onclick = () => saveKey(true);
 function downloads(enabled = false) {
+  document.querySelector("[data-file=copying]").hidden = !session?.result || graded(session).length < 2;
   for (const b of $("downloads").querySelectorAll("button")) b.disabled = !enabled;
 }
 const sameFile = (a, b) => a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
@@ -6850,6 +7911,12 @@ function listScans(parts) {
 }
 function reset() {
   for (const url of urls) revoke(url);
+  $("pairDialog").close();
+  $("copyChoice").close();
+  $("slipChoice").close();
+  $("slipNotes").replaceChildren();
+  $("studentTopics").replaceChildren();
+  $("studentTopics").hidden = true;
   const old = session;
   clearReview(old);
   $("versionNote").textContent = "";
@@ -6890,7 +7957,10 @@ function clearSession() {
 }
 $("setup").oninput = setupChange;
 $("clear").onclick = () => {
-  if (canDiscard()) { clearCamera(true); clearSession(); }
+  if (canDiscard()) {
+    clearCamera(true);
+    clearSession();
+  }
 };
 $("zoom").onclick = () =>
   $("zoom").setAttribute("aria-pressed", String($("picture").classList.toggle("zoom")));
@@ -7299,6 +8369,12 @@ $("downloads").onclick = async (e) => {
   const type = e.target.dataset.file,
     job = session;
   if (!type || !job?.result || job.pending) return;
+  if (type === "slips" && !(await chooseSlips(job))) return;
+  if (type === "copying") {
+    $("copyMode").value = "pages";
+    if (!(await askFile("copyChoice")) || job !== session) return;
+    job.anonymous = $("copyMode").value === "pages";
+  }
   downloads();
   $("setup").disabled = $("read").disabled = true;
   $("results").inert =
@@ -7312,7 +8388,10 @@ $("downloads").onclick = async (e) => {
   try {
     const [data, suffix, mime] = await output(job, type, $("flip").checked);
     if (job !== session) return;
-    const name = (job.title.replace(/[\\/:*?"<>|]/g, "_") || "Exam") + suffix;
+    const name =
+      type === "copying" && job.anonymous
+        ? "Page-comparison.pdf"
+        : (job.title.replace(/[\\/:*?"<>|]/g, "_") || "Exam") + suffix;
     if (!(await deliver(new File([data], name, { type: mime }))) || job !== session) return;
     if (type === "scores") {
       job.saved = snapshot(job);
@@ -7336,6 +8415,7 @@ $("downloads").onclick = async (e) => {
   }
 };
 
+$("addTopics").onclick = () => topicFields($("addTopics").getAttribute("aria-expanded") !== "true");
 initSteps();
 
 // Build ordinary local files so the exercise goes through the real reader,
@@ -7500,6 +8580,7 @@ $("practice").onclick = async () => {
         "Set `Questions`. Under `Answer key`, choose `Type the answers` and enter one answer per question in `Answers`.",
         "For example, B[BD](BD)* covers four questions. B requires B alone. [BD] requires both B and D only. (BD) accepts either B or D alone. * gives everyone full credit, even for a blank. These examples use default scoring.",
         "For a file instead, open `Edit key` and get a `Blank template`. Enter B, BD, B/D or * in the `Answer` column. Choose `Key file (XLSX or CSV)` and load your file.",
+        "Topics are optional. Choose Add topics in the key editor or load a key file with a Topic column.",
         "For a scanned key, choose `Use a page in the scan`. Count from 1 across the PDFs in order. Enter that page number in `Key page in the scan`. It stays out of student scores. Or choose `Separate key PDF` for a one-page file. Check the letters after reading.",
       ],
     },
@@ -7564,7 +8645,8 @@ $("practice").onclick = async () => {
       steps: [
         "Work on a trusted computer. The scanner processes files here. PDF scans stay in memory. Camera sheets, key and decisions stay in this browser for recovery for up to seven days. The class list is never saved. Save and clear before leaving.",
         "Choose `Hide names` before showing the dashboard. It hides names, IDs and seats there. It does not hide them in `Sheets`, confirmation or downloaded files.",
-        "Choose `Clear session` before leaving. It does not erase original files or downloads. Protect those like a roster.",
+        "Slips and the ZIP contain names and IDs. Give a slip only to its own student.",
+        "Choose `Clear session` before leaving. It does not erase original files or downloads. Protect those like a roster. The copying report can include names and IDs. Choose Page numbers only to leave out names, IDs and seats.",
       ],
     },
     versions: {
@@ -7584,6 +8666,23 @@ $("practice").onclick = async () => {
         "Choose Start camera. Fit the three squares in the outline and hold still. Change sheets after the flash. For live scores, type or load the key first, or choose Capture the key.",
         "Choose Finish and Send sheets to a computer. Open that PDF under Scanned sheets on the computer. Load your key and class list there. Or choose Read sheets on the phone.",
         "Check the Annotated PDF. A paper scan is safer for faint marks and erasures. Check the saved file before choosing Delete from this phone.",
+      ],
+    },
+    copying: {
+      title: "Possible copying report",
+      steps: [
+        "Open Similar answers in Advanced. This is a reason to look, not proof. A short exam may miss many cases.",
+        "Compare sheets. Look at shared wrong answers, or matching printed letters across versions. Shared study, a common misconception or one popular wrong answer can explain a match.",
+        "Compare the paper sheets and written work. Follow the college's own procedure. Add a pair if needed. Choose Copying report PDF under More files.",
+      ],
+    },
+    slips: {
+      title: "Student results slips",
+      steps: [
+        "Finish Confirm, then choose Student slips in More files. Choose a PDF for printing or a ZIP with one PDF per student.",
+        "The key and class average start off. Showing the key can reveal answers to later classes. Adding the marked scan uses a separate page.",
+        "Scores by topic follow the question map. Questions worth zero are left out. Topic points include penalties before the exam score is raised to zero.",
+        "Check names and IDs before handing out slips. Give each student only their own slip. Keep the class PDF and ZIP private.",
       ],
     },
     limits: {
