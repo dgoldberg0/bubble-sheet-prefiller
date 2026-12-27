@@ -2509,6 +2509,21 @@ function evidence(im, m, xy) {
     residue: shaded && (mid >= 50 || trail >= 3),
   };
 }
+// Share of a bubble with new, clearly dark ink. A tick or a dot has some even if
+// its average is pale. What an eraser leaves has almost none.
+function darkInk(im, blank, m, xy) {
+  const orig = sampler(blank, identity, xy),
+    scan = sampler(im, m, xy);
+  let n = 0,
+    dark = 0;
+  for (let j = 19; j <= 45; j += 2)
+    for (let i = 19; i <= 45; i += 2) {
+      if ((i - 32) ** 2 + (j - 32) ** 2 > 180) continue;
+      n++;
+      dark += orig([i, j]) - scan([i, j]) > 90;
+    }
+  return Math.round((100 * dark) / n) / 100;
+}
 function measurePage(im, blank, m, form, n) {
   const delta = (xy) => darkness(im, m, xy) - darkness(blank, identity, xy);
   let raw = "",
@@ -2526,10 +2541,12 @@ function measurePage(im, blank, m, form, n) {
         letter: letters[i],
         ink: delta(xy),
         evidence: detail,
+        dark: darkInk(im, blank, m, xy),
         cross: crossed(sectors(im, blank, m, xy)) || (xshape(im, m, xy, detail) ? "X" : null),
       };
     });
   const rows = form.rows.slice(0, n).map(measureRow);
+  flagWeak({ rows });
   return {
     raw,
     problem,
@@ -2538,6 +2555,28 @@ function measurePage(im, blank, m, form, n) {
     last: n < form.rows.length ? versionReading(measureRow(form.rows.at(-1))) : "",
     section: form.section ? versionReading(measureRow(form.section)) : "",
   };
+}
+// An erased mark can still be darker than paper. Alone in its row it would count
+// as an answer, so compare it with this student's other marks. Students who mark
+// lightly throughout get more room. The flag stays with the reading, so opening a
+// saved grading never applies it to an older one.
+function flagWeak(sheet, n = sheet.rows.length) {
+  const strongest = sheet.rows.slice(0, n).map((row) => {
+    if (classify(row, true).answer === "-") return null;
+    return row.filter((x) => !x.cross).reduce((a, x) => (x.ink > a.ink ? x : a));
+  });
+  const marks = strongest
+    .filter((x) => x)
+    .map((x) => x.ink)
+    .sort((a, b) => a - b);
+  // Too few marks to know this student's hand: expect an ordinary pencil mark.
+  const usual = marks.length < 5 ? 80 : marks[marks.length >> 1];
+  const least = usual * (usual < 75 ? 0.35 : 0.45);
+  strongest.forEach((x, i) => {
+    if (x && x.ink < least && x.dark < 0.03) sheet.rows[i].weak = true;
+    else delete sheet.rows[i].weak;
+  });
+  return sheet;
 }
 function classify(row, multi) {
   if (row.cameraConflict)
@@ -2560,6 +2599,7 @@ function classify(row, multi) {
     !crosses.length &&
     !double &&
     (noisy ||
+      row.weak ||
       // On a photo, a crossed-out fill can look like a second selected choice.
       (row.camera && multi && picks.length > 1 && picks.some((x) => !x.evidence?.solid)) ||
       row.some(
@@ -2592,6 +2632,7 @@ function classify(row, multi) {
     status,
     marks,
     uncertain,
+    weak: !!row.weak,
     light,
     faint,
     double,
@@ -2995,7 +3036,7 @@ function cameraMeasure(im, blank, m, form, n) {
   });
   if (n < sheet.rows.length) sheet.last = versionReading(sheet.rows.at(-1));
   sheet.rows.length = n;
-  return sheet;
+  return flagWeak(sheet);
 }
 function cameraFlags(sheets) {
   const differs = (f) => new Set(sheets.map(f)).size > 1;
@@ -8579,7 +8620,9 @@ function answerCard(job, s, q, i) {
   const rule = s.layout.rules[i],
     raw = classify(s.rows[i], true).answer;
   const prompt = q.uncertain
-    ? "The marks are unclear. Choose an answer."
+    ? q.weak
+      ? "One mark, much lighter than this student's others. It may be erased. Choose the letter or Blank."
+      : "The marks are unclear. Choose an answer."
     : q.status === "choose"
       ? "Only crossed marks were found. Choose an answer."
       : q.double
@@ -9081,7 +9124,7 @@ async function scanPage(job, blank, page) {
 function flagsFor(q, i) {
   if (q.status === "settled" && !q.light && !q.faint) return "";
   const flags = [
-    q.uncertain ? "unclear mark" : "",
+    q.uncertain ? (q.weak ? "one faint mark, may be erased" : "unclear mark") : "",
     q.double ? "double" : "",
     q.crosses.length ? "crossed " + q.crosses.join(",") : "",
     q.light ? "light" : "",
@@ -9486,7 +9529,7 @@ initSteps();
 
 // Format 1. Store original files and measurements separately from the check
 // values. Only the measurements and the instructor's decisions drive grading.
-const gradingBuild = "fe937ecd20c317d3";
+const gradingBuild = "d68ab20c56f03d3c";
 const gradingErrors = {
   wrong: "This is not a saved grading file.",
   broken: "The saved grading file is damaged or cut off.",
@@ -9570,6 +9613,7 @@ function gradingState(job) {
       last: s.last,
       rows: s.rows,
       camera: s.rows.map((r) => [!!r.camera, !!r.cameraConflict]),
+      weak: s.rows.flatMap((r, i) => (r.weak ? [i] : [])),
       id: s.id,
       confirmed: s.confirmed,
       skip: s.skip,
@@ -9890,6 +9934,10 @@ function validateGrading({ state: s, entries }) {
     );
     check(bool(p.confirmed) && bool(p.skip) && (p.draft === undefined || text(p.draft, 65536)));
     check(exact(p.rows, n) && exact(p.items, n) && exact(p.camera, n));
+    check(
+      p.weak === undefined ||
+        (Array.isArray(p.weak) && p.weak.length <= n && p.weak.every((i) => integer(i, n - 1))),
+    );
     for (const [i, row] of p.rows.entries()) {
       check(exact(row, allowed.length) && exact(p.camera[i], 2) && p.camera[i].every(bool));
       for (const [j, m] of row.entries()) {
@@ -10073,6 +10121,7 @@ function restoreGrading(s, files, pdf, rules) {
     const measured = p.rows.map((r, i) => {
       if (p.camera[i][0]) r.camera = true;
       if (p.camera[i][1]) r.cameraConflict = true;
+      if (p.weak?.includes(i)) r.weak = true;
       return r;
     });
     return {
@@ -11691,7 +11740,7 @@ $("practice").onclick = async () => {
     confirm: {
       title: "Confirm marks",
       steps: [
-        "Compare the scan with the suggested reading. Two filled bubbles may mean an extra choice. A crossed mark may be a correction. A faint second mark may be an erasure. For an unclear mark or only crossed marks, decide what the student meant.",
+        "Compare the scan with the suggested reading. Two filled bubbles may mean an extra choice. A crossed mark may be a correction. A faint second mark may be an erasure. A lone mark much lighter than the student's others is asked about, because it may be erased. For an unclear mark or only crossed marks, decide what the student meant.",
         "For an ID problem, check for missing digits, duplicates or an ID outside the list. Enter eight digits or choose a student, then use `Confirm ID`. Use `Exclude page` for an unwanted sheet.",
         "Select the letters to count, including several if needed. Tap again to remove one. Use `Blank` for no answer or `No credit` to rule out credit for multiple marks, except when everyone gets credit. Choose `Confirm and next`.",
         "Use `Accept all suggestions` only if you trust the remaining suggestions. It skips choices you started changing. Resolve any remaining decisions and IDs before downloading results.",
