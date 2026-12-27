@@ -219,6 +219,11 @@ body:has(#guide[open])>:not(#paperGuide),#guide[open]::backdrop{display:none!imp
 #compareView canvas{display:block;width:min(100%,700px);height:auto}
 #compareView button[aria-pressed=true]{color:white;background:#08594f}
 #examRows input{min-width:138px!important}
+#saveBar,#gradingWarning:not([hidden]),#gradingStatus:not(:empty){margin-top:12px;overflow-wrap:anywhere}
+#gradingStatus:focus{outline:none}#importNotes{margin-top:8px}
+#gradingWarning{border-left:4px solid currentColor;padding:10px;background:#fff4e4}
+#gradingWarning ul{max-height:16em;overflow:auto;padding-left:22px}
+@media print{#saveBar,#saveResults,#openGrading{display:none}}
 </style></head>
 <body>
 <header><div class="wrap">
@@ -233,7 +238,9 @@ body:has(#guide[open])>:not(#paperGuide),#guide[open]::backdrop{display:none!imp
 <main>
 <p id="practiceNotice" role="status" class="warn" hidden><strong>Practice class</strong> · Made-up sheets. Match the missing ID, check the marks, then look for a key mistake in Overview. Use Clear session to return to your own files.</p>
 <section>
-<div class="line"><h2 id="setupTitle">Setup</h2><button id="compareOpen">Compare exams</button><button id="clear" class="push">Clear session</button><span id="setupSummary" class="hint"></span><button id="change" class="push" aria-controls="setup" hidden>Change</button></div>
+<div class="line"><h2 id="setupTitle">Setup</h2><button id="openGrading">Open saved grading</button><input id="gradingFile" type="file" hidden><button id="compareOpen">Compare exams</button><button id="clear" class="push">Clear session</button><span id="setupSummary" class="hint"></span><button id="change" class="push" aria-controls="setup" hidden>Change</button></div>
+<p id="gradingStatus" role="status" tabindex="-1"></p>
+<div id="gradingWarning" class="warn" role="alert" hidden></div>
 <div id="recover" hidden><button id="resumeStack"></button> <button id="discardStack">Delete them</button></div>
 <p id="storeWarning" class="warn" role="alert" hidden></p>
 <fieldset id="setup" autocomplete="off">
@@ -297,6 +304,7 @@ body:has(#guide[open])>:not(#paperGuide),#guide[open]::backdrop{display:none!imp
 <div class="line"><h2 id="confirmTitle" tabindex="-1">Confirm</h2><button type="button" class="guideLink" data-guide="confirm" aria-label="Help with confirmation">Help</button><span id="reviewStatus" role="status" class="hint"></span>
 <button class="push" id="reopen">Review</button>
 <div id="tools" class="push" hidden><button id="accept">Accept all suggestions</button></div></div>
+<div class="line" id="saveBar" hidden><button id="saveGrading">Save grading</button><small>Contains the scans, names, IDs and scores. Store it like your gradebook.</small></div>
 <p id="versionNote" role="status" class="warn"></p><div id="cards"></div>
 <div id="queueControls" class="actions"><button id="previous">Previous</button><button id="skipItem">Skip for now</button></div>
 <details id="automatic" hidden><summary></summary><div id="autoList"></div></details>
@@ -322,7 +330,7 @@ body:has(#guide[open])>:not(#paperGuide),#guide[open]::backdrop{display:none!imp
 <div id="studentTopics" class="line" hidden></div>
 <div id="spread"><div><div id="picture"></div><button id="zoom" aria-pressed="false">Enlarge scan</button></div><div id="questions"></div></div>
 </div></div></div>
-<div class="line downloadHead"><h3>Downloads</h3><button type="button" class="guideLink" data-guide="files" aria-label="Help with downloads">Help</button></div>
+<div class="line downloadHead"><button id="saveResults" hidden>Save grading</button><h3>Downloads</h3><button type="button" class="guideLink" data-guide="files" aria-label="Help with downloads">Help</button></div>
 <div class="actions" id="downloads">
 <button data-file="scores" class="primary" disabled>Results workbook</button>
 <button data-file="gradebook" disabled>Brightspace CSV</button>
@@ -338,7 +346,7 @@ body:has(#guide[open])>:not(#paperGuide),#guide[open]::backdrop{display:none!imp
 <dialog id="compareView" aria-labelledby="compareHeading">
 <div class="line"><h2 id="compareHeading">Compare exams</h2><button id="compareBack" class="push">Back to grading</button></div>
 <p>Choose 2 to 12 Results workbooks. Files stay in this window. Going back clears the comparison.</p>
-<div class="line"><label>Results workbooks<input type="file" multiple accept=".xlsx" id="examFiles"></label>
+<div class="line"><label>Results workbooks or saved grading<input type="file" multiple id="examFiles"></label>
 <button id="examHide" aria-pressed="false">Hide names</button>
 <label><input type="checkbox" id="examAdvanced"> Advanced analysis</label></div>
 <p role="status" id="examStatus"></p><div id="examRows"></div><div id="examBody"></div>
@@ -865,10 +873,12 @@ function mapAnswers(answers, map, back = false) {
   });
   return out;
 }
-function versionPlan(rules, source = rows) {
-  const names = versionNames(),
-    allowed = choices(),
-    mapped = names.length > 1 && ($("mapQuestions").checked || $("mapChoices").checked);
+function versionPlan(rules, source = rows, saved = null) {
+  const names = saved ? [...VERSION.letters.slice(0, saved.count)] : versionNames(),
+    allowed = saved?.allowed ?? choices(),
+    questions = saved?.questions ?? $("mapQuestions").checked,
+    choicesMapped = saved?.order ?? $("mapChoices").checked,
+    mapped = names.length > 1 && (questions || choicesMapped);
   const versions = {};
   for (const v of names) {
     const seen = new Set(),
@@ -877,13 +887,13 @@ function versionPlan(rules, source = rows) {
     const map = rules.map((rule, i) => {
       const row = source[i],
         other = v !== "A",
-        q = other && $("mapQuestions").checked ? Number(row[v + " question"]) : i + 1;
+        q = other && questions ? Number(row[v + " question"]) : i + 1;
       const where = "A Q" + (i + 1) + " · " + v + " Q" + (q || "?") + " · ";
       if (!Number.isInteger(q) || q < 1 || q > rules.length || seen.has(q))
         throw Error(where + "Enter each question number exactly once.");
       seen.add(q);
       const order =
-        other && $("mapChoices").checked ? (row[v + " choices"] || "").toUpperCase() : allowed;
+        other && choicesMapped ? (row[v + " choices"] || "").toUpperCase() : allowed;
       if ([...order].sort().join("") !== allowed)
         throw Error(where + "Use each letter of " + allowed + " exactly once.");
       const expected = translateAnswer(rule.key, order);
@@ -903,7 +913,7 @@ function versionPlan(rules, source = rows) {
             );
         }
       }
-      const r = other ? ruleFor({ ...row, answer: key }) : rule;
+      const r = other ? ruleFor({ ...row, answer: key }, saved?.exam, allowed) : rule;
       if (other && r.custom)
         r.custom = Object.fromEntries(
           Object.entries(r.custom).map(([a, n]) => [translateAnswer(a, order), n]),
@@ -2115,14 +2125,9 @@ function cameraStore(action) {
     });
   return storageQueue;
 }
-function cameraSave(added, removed) {
-  if (practicing || recovery) return;
-  if (!stack.length) {
-    if (removed) cameraStore((os) => os.clear());
-    return;
-  }
+function cameraMeta() {
   const mode = $("mode").value;
-  const meta = structuredClone({
+  return structuredClone({
     time: Date.now(),
     form: $("form").value,
     n: +$("nq").value,
@@ -2134,6 +2139,14 @@ function cameraSave(added, removed) {
     last: $("lastVersion").checked,
     pages: stack.map(({ image, ...page }) => page),
   });
+}
+function cameraSave(added, removed) {
+  if (practicing || recovery) return;
+  if (!stack.length) {
+    if (removed) cameraStore((os) => os.clear());
+    return;
+  }
+  const meta = cameraMeta();
   return cameraStore((os) => {
     if (removed) os.delete(removed.uid);
     if (added) os.put(added.image, added.uid);
@@ -4344,7 +4357,7 @@ function numberValue(t) {
     throw Error("Enter a finite number.");
   return +t;
 }
-function customValues(value) {
+function customValues(value, allowed = choices()) {
   const result = {};
   for (const part of value.split(";")) {
     const [name, amount, ...rest] = part.split("=").map((x) => x.trim());
@@ -4353,7 +4366,7 @@ function customValues(value) {
         ? "-"
         : name.toLowerCase() === "other"
           ? "other"
-          : canonical(name, choices());
+          : canonical(name, allowed);
     if (rest.length || id === "*" || id.includes("/") || Object.hasOwn(result, id))
       throw Error("Use unique sets such as BD=1.5 or blank=0.");
     result[id] = numberValue(amount);
@@ -4379,11 +4392,11 @@ function setting(k, t) {
   if (["missed", "extra", "points"].includes(k) && v < 0) throw Error("Use zero or more.");
   return v;
 }
-function ruleFor(row, settings = exam) {
-  const r = { choices: choices().length };
+function ruleFor(row, settings = exam, allowed = choices()) {
+  const r = { choices: allowed.length };
   for (const k of Object.keys(settings)) r[k] = setting(k, row[k] || settings[k]);
   r.topic = (row.topic || "").trim();
-  r.key = row.answer ? canonical(row.answer, choices()) : "";
+  r.key = row.answer ? canonical(row.answer, allowed) : "";
   r.any = r.key.includes("/");
   r.accept = r.key.replaceAll("/", "");
   r.all = !r.any && r.key.length > 1;
@@ -4391,7 +4404,7 @@ function ruleFor(row, settings = exam) {
     ? setting("zero", row.zero)
     : ({ 2: r.two, 3: r.three, 4: r.four }[r.key.length] ?? "off");
   r.on = r.partial === "on" || !!row.custom;
-  r.custom = row.custom ? customValues(row.custom) : null;
+  r.custom = row.custom ? customValues(row.custom, allowed) : null;
   r.set = r.all || (r.on && (r.one !== 0 || !!r.custom));
   return r;
 }
@@ -4444,25 +4457,28 @@ function ruleText(r) {
       .join(" ")
   );
 }
-function plan(source = rows) {
+function plan(source = rows, saved = null) {
+  const allowed = saved?.allowed ?? choices(),
+    count = saved?.n ?? +$("nq").value;
+  const error = saved ? saved.sourceError : sourceError;
   // A list of problems is shown once, beside the key.
-  if (sourceError)
-    throw Error(sourceError.includes("\n") ? "Fix the problems listed under Answer key." : sourceError);
+  if (error)
+    throw Error(error.includes("\n") ? "Fix the problems listed under Answer key." : error);
   const rules = source.map((row, i) => {
     try {
-      return ruleFor(row);
+      return ruleFor(row, saved?.exam, allowed);
     } catch (e) {
       throw Error("Q" + (i + 1) + " · " + e.message);
     }
   });
   const key = rules.map((r) => r.key),
     maximum = tidy(sum(rules.map((r) => r.points)));
-  const layout = versionPlan(rules, source);
+  const layout = versionPlan(rules, source, saved);
   const allRules = Object.values(layout.versions).flatMap((v) => v.rules);
   const partial = allRules.some((r) => r.on && r.points && r.key !== "*");
   // Even with partial credit enabled, some rules can only award zero or full
   // credit. Keep the simple formulas when that holds for all possible marks.
-  const marks = [...choices()].reduce((sets, l) => sets.concat(sets.map((s) => s + l)), [""]);
+  const marks = [...allowed].reduce((sets, l) => sets.concat(sets.map((s) => s + l)), [""]);
   const weighted = allRules.some(
     (r) =>
       !r.points ||
@@ -4475,8 +4491,8 @@ function plan(source = rows) {
   );
   const missing = key.flatMap((k, i) => (k ? [] : ["Q" + (i + 1)]));
   const invalid =
-    key.length !== +$("nq").value
-      ? "The key must contain exactly " + $("nq").value + " answers."
+    key.length !== count
+      ? "The key must contain exactly " + count + " answers."
       : missing.length
         ? "Enter answers for " + missing.join(", ") + "."
         : !maximum
@@ -5113,10 +5129,10 @@ function hasWork(job) {
   );
 }
 function canDiscard() {
-  return !hasWork(session) || confirm("Start over and discard the decisions and edits on these sheets?");
+  return !(hasWork(session) || (session?.ready && gradingChanged())) || confirm("Start over and discard the decisions and edits on these sheets?");
 }
 addEventListener("beforeunload", (e) => {
-  if (keyDirty || (session?.ready && snapshot(session) !== session.saved)) {
+  if (gradingChanged()) {
     e.preventDefault();
     e.returnValue = true;
   }
@@ -5304,7 +5320,7 @@ function selectSheet(job, s) {
   if (Object.keys(job.versions).length > 1) $("identity").append(versionCard(job, s, true));
   $("questions").append(...s.items.map((q, i) => questionRow(job, s, q, i)));
   $("questions").scrollTop = 0;
-  showPicture(job);
+  if (!job.reopened || job.dash.tab === "Sheets") showPicture(job);
 }
 function reviewSheets(job, requested = job.current) {
   $("review").hidden = false;
@@ -5445,6 +5461,7 @@ function rescore(job) {
     const changed = next.rules.flatMap((r, i) => (i !== trial && !job.trials?.has(i) && r.all !== job.rules[i].all ? [i] : []));
     const different = JSON.stringify(job.rules) !== JSON.stringify(next.rules);
     Object.assign(job, next);
+    job.applied = structuredClone(gradingKey());
     if (
       different ||
       job.kp !== kp ||
@@ -5500,6 +5517,7 @@ function setupChange(e) {
     else field.value = job.inputs[field.id];
     return;
   }
+  if (field.id === "list") savedRoster = null;
   if (field.id === "scan") setScans([], field.files);
   if (!job?.ready || restart) reset();
   if (field === $("form")) $("nq").value = $("nq").max = selected().rows.length;
@@ -5899,6 +5917,7 @@ function tabs(job, r, state) {
     if (active) $("resultPanel").setAttribute("aria-labelledby", b.id);
   }
   $("review").hidden = state.tab !== "Sheets";
+  if (job.reopened && state.tab === "Sheets") showPicture(job);
   $("privacyMode").hidden = !state.hide;
   $("hideNames").setAttribute("aria-pressed", String(!!state.hide));
 }
@@ -7343,11 +7362,16 @@ function slipFilename(s, used) {
   return file;
 }
 // Stored ZIP entries, UTF-8 filenames, CRC-32, no paths or extra fields.
+const crcTable = Uint32Array.from({ length: 256 }, (_, i) => {
+  for (let j = 0; j < 8; j++) i = (i >>> 1) ^ (i & 1 ? 0xedb88320 : 0);
+  return i;
+});
+function zipCRC(bytes) {
+  let crc = -1;
+  for (const b of bytes) crc = crcTable[(crc ^ b) & 255] ^ (crc >>> 8);
+  return ~crc >>> 0;
+}
 function storedZip(entries) {
-  const crcTable = Uint32Array.from({ length: 256 }, (_, i) => {
-    for (let j = 0; j < 8; j++) i = (i >>> 1) ^ (i & 1 ? 0xedb88320 : 0);
-    return i;
-  });
   const local = [],
     central = [];
   let offset = 0,
@@ -7362,13 +7386,11 @@ function storedZip(entries) {
   }
   for (const [filename, bytes] of entries) {
     const name = new TextEncoder().encode(filename);
-    let crc = -1;
-    for (const b of bytes) crc = crcTable[(crc ^ b) & 255] ^ (crc >>> 8);
     const fields = [
       [4, 20],
       [6, 2048],
       [12, 33],
-      [14, ~crc, 4],
+      [14, zipCRC(bytes), 4],
       [18, bytes.length, 4],
       [22, bytes.length, 4],
       [26, name.length],
@@ -7748,6 +7770,8 @@ function confirmStep(job, focus = false) {
     const { s, q, key } = entry,
       i = q ? s.items.indexOf(q) : -1;
     if (last !== key) {
+      if (job.reopened)
+        gradingCrop(job, s, entry.version ? -2 : i, entry.version ? s.versionPhoto : q ? s.photos[i] : s.photo);
       const card = entry.version ? versionCard(job, s) : q ? answerCard(job, s, q, i) : idCard(job, s);
       if (!q)
         card.onkeydown = (e) => {
@@ -7996,6 +8020,7 @@ function listScans(parts) {
   );
 }
 function reset() {
+  resetGrading();
   for (const url of urls) revoke(url);
   $("pairDialog").close();
   $("copyChoice").close();
@@ -8027,6 +8052,7 @@ function reset() {
   downloads();
 }
 function clearSession() {
+  savedRoster = null;
   clearExams();
   $("sharing").close("cancel");
   practiceMode(false);
@@ -8045,8 +8071,9 @@ function clearSession() {
 }
 $("setup").oninput = setupChange;
 $("clear").onclick = () => {
-  if (canDiscard()) {
-    clearCamera(true);
+  if (!gradingChanged() || confirm("Clear this session and discard unsaved changes?")) {
+    // A recovered stack is separate from the grading being opened or cleared.
+    if (!recovery || !(session?.reopened || gradingTask)) clearCamera(true);
     clearSession();
   }
 };
@@ -8186,7 +8213,20 @@ async function prepare(job) {
     }
   }
 }
+function showRosterNotes(job) {
+  if (savedRoster) $("importNotes").append(node("p", "Using the saved class list · " + units(savedRoster.length, "student")));
+  const padded = job.roster.filter((s) => s.pad);
+  if (padded.length)
+    $("importNotes").append(
+      node(
+        "p",
+        "Leading zero added to seven-digit IDs. Check " + padded.map(label).join(", "),
+        "warn",
+      ),
+    );
+}
 async function read() {
+  if (gradingTask) return;
   if (session?.ready && session.invalid) return;
   if (!canDiscard()) return;
   reset();
@@ -8224,18 +8264,12 @@ async function read() {
     }
     $("setup").disabled = $("read").disabled = true;
     $("status").textContent = "Opening files…";
-    job.roster = await readRoster($("list").files[0]);
+    job.roster = savedRoster || await readRoster($("list").files[0]);
     if (job !== session) return;
     job.byID = new Map(job.roster.map((s) => [s.id, s]));
-    const padded = job.roster.filter((s) => s.pad);
-    if (padded.length)
-      $("importNotes").append(
-        node(
-          "p",
-          "Leading zero added to seven-digit IDs. Check " + padded.map(label).join(", "),
-          "warn",
-        ),
-      );
+    showRosterNotes(job);
+    job.files = files;
+    job.failed = [];
     job.pdf = await openScan(files);
     if (job !== session) {
       await job.pdf.destroy();
@@ -8273,6 +8307,7 @@ async function read() {
       bar.value = i;
       if (s.failed) {
         failures++;
+        job.failed.push(i);
         const d = node("details");
         d.append(
           node(
@@ -8308,10 +8343,12 @@ async function read() {
       (kp ? " · Key on page " + kp : "");
     restoreDecisions(job);
     job.ready = true;
-    job.saved = snapshot(job);
+    job.applied = structuredClone(gradingKey());
     drawCards(job);
     foldSetup(true);
     update(job);
+    job.saved = snapshot(job);
+    job.savedWork = workStamp(job);
     if (job.invalid) $("keyStatus").scrollIntoView();
     else if (job.pending) focusQueue();
     else $("resultTitle").focus();
@@ -8436,6 +8473,7 @@ function update(job) {
   const pending = unresolved(job),
     active = job.sheets.filter((s) => !s.skip);
   stepSummary(job);
+  $("saveBar").hidden = $("saveResults").hidden = !!job.practice;
   confirmStep(job);
   autoTable(job);
   job.pending = pending.length;
@@ -8482,8 +8520,7 @@ $("downloads").onclick = async (e) => {
         : (job.title.replace(/[\\/:*?"<>|]/g, "_") || "Exam") + suffix;
     if (!(await deliver(new File([data], name, { type: mime }))) || job !== session) return;
     if (type === "scores") {
-      job.saved = snapshot(job);
-      keyDirty = false;
+      markSaved(job);
     }
     $("saving").textContent = "Download requested · " + name;
   } catch (e) {
@@ -8505,6 +8542,784 @@ $("downloads").onclick = async (e) => {
 
 $("addTopics").onclick = () => topicFields($("addTopics").getAttribute("aria-expanded") !== "true");
 initSteps();
+
+// Format 1. Store original files and measurements separately from the check
+// values. Only the measurements and the instructor's decisions drive grading.
+const gradingBuild = "39d4cc080b66fc26";
+const gradingErrors = {
+  wrong: "This is not a saved grading file.",
+  broken: "The saved grading file is damaged or cut off.",
+  newer: "This grading was saved by a newer version of the page.",
+  large: "This grading file is too large to open here.",
+};
+const gradingLimit = 512 * 1024 * 1024;
+let gradingTask = null,
+  savedRoster = null;
+
+function gradingKey() {
+  return {
+    rows,
+    exam,
+    sourceError,
+    count: +$("versionCount").value,
+    questions: $("mapQuestions").checked,
+    order: $("mapChoices").checked,
+  };
+}
+function gradingSetup() {
+  return {
+    ...gradingKey(),
+    retained,
+    fileNotice,
+    form: $("form").value,
+    n: +$("nq").value,
+    title: $("title").value,
+    item: $("item").value,
+    mode: $("mode").value,
+    key: $("key").value,
+    keyPage: $("keyPage").value,
+    last: $("lastVersion").checked,
+    flip: $("flip").checked,
+    pdfVersions: [...$("pdfVersions").querySelectorAll("select")].map((e) => e.value),
+  };
+}
+function gradingLists(job) {
+  return [...(job.dash?.lists || [])]
+    .filter(([, list]) => list.size)
+    .map(([name, list]) => [name, [...list]]);
+}
+function workStamp(job) {
+  return JSON.stringify([
+    snapshot(job),
+    // An input event already shows the proposed form or length. Check the old session.
+    { ...gradingSetup(), form: job.inputs.form, n: job.n },
+    gradingLists(job),
+    [...(job.selectedPairs || [])],
+    job.pages.map((s) => s.items.map((q) => [q.proposed, !!q.accepted])),
+  ]);
+}
+function markSaved(job) {
+  job.saved = snapshot(job);
+  job.savedWork = workStamp(job);
+  keyDirty = false;
+}
+function gradingChanged() {
+  return session?.ready
+    ? session.savedWork !== workStamp(session)
+    : keyDirty || ["title", "item", "points"].some((id) => $(id).value !== $(id).defaultValue);
+}
+function gradingState(job) {
+  const entry = job.queue.find((e) => e.key === job.queueChoice);
+  return {
+    format: 1,
+    build: gradingBuild,
+    time: new Date().toISOString(),
+    setup: gradingSetup(),
+    applied: job.applied,
+    roster: job.roster,
+    kp: job.kp,
+    files: job.pdf.parts.map((p) => ({ name: p.name, count: p.last - p.first + 1 })),
+    pages: job.pages.map((s) => ({
+      page: s.page,
+      flip: s.flip,
+      m: s.m,
+      raw: s.raw,
+      problem: s.problem,
+      section: s.section,
+      last: s.last,
+      rows: s.rows,
+      camera: s.rows.map((r) => [!!r.camera, !!r.cameraConflict]),
+      id: s.id,
+      confirmed: s.confirmed,
+      skip: s.skip,
+      issue: s.issue,
+      draft: s.draft,
+      manual: s.manual,
+      items: s.items.map((q) => ({
+        decision: q.decision,
+        accepted: q.accepted,
+        proposed: q.proposed,
+        status: q.status,
+        answer: q.answer,
+      })),
+      ...(s.page === job.kp ? {} : { answers: s.answers, total: s.total }),
+    })),
+    failed: job.failed,
+    pending: job.pending,
+    maximum: job.maximum,
+    lists: gradingLists(job),
+    pairs: [...(job.selectedPairs || [])],
+    view: {
+      tab: job.dash.tab,
+      advanced: $("advanced").checked,
+      hide: !!job.dash.hide,
+      version: $("versionView").value,
+      current: job.current?.page,
+      topics: $("addTopics").getAttribute("aria-expanded") === "true",
+      setup: !$("setup").hidden,
+      editor: !$("keyPanel").hidden,
+      focus: entry && [entry.s.page, entry.version ? -2 : entry.s.items.indexOf(entry.q)],
+    },
+  };
+}
+function gradingName(title, d) {
+  const two = (n) => String(n).padStart(2, "0");
+  return (
+    title.replace(/[\\/:*?"<>|]/g, "_") +
+    " " +
+    d.getFullYear() +
+    "-" +
+    two(d.getMonth() + 1) +
+    "-" +
+    two(d.getDate()) +
+    " " +
+    two(d.getHours()) +
+    two(d.getMinutes()) +
+    ".grading"
+  );
+}
+function gradingLock(task) {
+  gradingTask = task;
+  for (const id of [
+    "setup",
+    "confirmStep",
+    "results",
+    "readBar",
+    "compareOpen",
+    "change",
+    "recover",
+    "openGrading",
+  ])
+    $(id).inert = !!task;
+}
+function resetGrading() {
+  if (gradingTask) gradingLock(null);
+  $("gradingFile").value = "";
+  $("gradingStatus").textContent = "";
+  $("gradingWarning").replaceChildren();
+  $("gradingWarning").hidden = $("saveBar").hidden = $("saveResults").hidden = true;
+}
+async function saveGrading() {
+  const job = session;
+  if (gradingTask || !job?.ready || job.practice || $("setup").disabled || $("keyRows").inert)
+    return;
+  const task = {};
+  gradingLock(task);
+  $("gradingStatus").textContent = "Saving grading…";
+  try {
+    const state = gradingState(job);
+    const entries = [["grading.json", new TextEncoder().encode(JSON.stringify(state))]];
+    let size = entries[0][1].length;
+    requireGrading(
+      size <= 64 * 1024 * 1024 &&
+        state.files.length <= 1000 &&
+        job.pdf.numPages <= 2000 &&
+        state.roster.length <= 20000,
+      gradingErrors.large,
+    );
+    for (const [i, file] of job.files.entries()) {
+      if ((size += file.size) > gradingLimit) throw Error(gradingErrors.large);
+      entries.push(["scan" + (i + 1) + ".pdf", new Uint8Array(await file.arrayBuffer())]);
+      if (task !== gradingTask) return;
+    }
+    if (!job.invalid && !job.pending && job.result)
+      entries.push(["results.xlsx", new Uint8Array(await workbook(job))]);
+    if (task !== gradingTask) return;
+    // Apply the same format limits here as when opening a file.
+    validateGrading({ state, entries: new Map(entries) });
+    const data = storedZip(entries);
+    if (data.size > gradingLimit) throw Error(gradingErrors.large);
+    const file = new File([data], gradingName(job.title, new Date(state.time)), {
+      type: "application/octet-stream",
+    });
+    if (await deliver(file)) {
+      if (task !== gradingTask) return;
+      markSaved(job);
+      $("gradingStatus").textContent = "Save requested · " + file.name;
+    } else if (task === gradingTask) $("gradingStatus").textContent = "Save cancelled.";
+  } catch (e) {
+    if (task === gradingTask)
+      $("gradingStatus").textContent =
+        e.message === gradingErrors.large
+          ? "This grading is too large to save here."
+          : "Could not save grading. Your work is still open.";
+  } finally {
+    if (task === gradingTask) gradingLock(null);
+  }
+}
+
+// No decompression or filesystem paths. Walk the central and local records
+// together. Only the optional comparison workbook can fail its checksum.
+function requireGrading(ok, message = gradingErrors.broken) {
+  if (!ok) throw Error(message);
+}
+function gradingArchive(bytes, compare = false) {
+  const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.length),
+    u16 = (i) => v.getUint16(i, true),
+    u32 = (i) => v.getUint32(i, true),
+    decode = (b) => new TextDecoder("utf-8", { fatal: true }).decode(b),
+    end = bytes.length - 22;
+  requireGrading(bytes.length >= 4 && u32(0) === 0x04034b50, gradingErrors.wrong);
+  const marked =
+    bytes.length >= 42 && new TextDecoder().decode(bytes.subarray(30, 42)) === "grading.json";
+  if (compare && !marked && bytes.length >= 30 && u16(8) === 8) return null;
+  requireGrading(end >= 0 && u32(end) === 0x06054b50 && u16(end + 20) === 0);
+  const count = u16(end + 10);
+  let central = u32(end + 16),
+    local = 0;
+  requireGrading(!u32(end + 4) && u16(end + 8) === count && central + u32(end + 12) === end);
+  const entries = new Map();
+  // Identify workbooks before requiring the narrower format of our stored ZIP.
+  const names = [];
+  for (let i = 0, pos = central; i < count; i++) {
+    requireGrading(u32(pos) === 0x02014b50);
+    const n = u16(pos + 28);
+    names.push(decode(bytes.subarray(pos + 46, pos + 46 + n)));
+    pos += 46 + n + u16(pos + 30) + u16(pos + 32);
+    requireGrading(pos <= end);
+  }
+  if (!names.includes("grading.json")) {
+    if (compare && names.includes("xl/workbook.xml")) return null;
+    throw Error(
+      names.some((n) => /^scan\d+\.pdf$/.test(n)) || marked
+        ? gradingErrors.broken
+        : gradingErrors.wrong,
+    );
+  }
+  requireGrading(count <= 1002, gradingErrors.large);
+  const directory = central;
+  for (const name of names) {
+    const n = u16(central + 28),
+      size = u32(central + 24),
+      crc = u32(central + 16);
+    requireGrading(
+      !entries.has(name) && /^(grading\.json|results\.xlsx|scan[1-9]\d{0,3}\.pdf)$/.test(name),
+    );
+    requireGrading(u32(central + 42) === local && u32(local) === 0x04034b50 && !u16(central + 34));
+    requireGrading(!(u16(central + 8) & ~2048) && !u16(central + 10) && u32(central + 20) === size);
+    requireGrading(u16(local + 6) === u16(central + 8) && !u16(local + 8) && u16(local + 26) === n);
+    requireGrading(
+      u32(local + 18) === size &&
+        u32(local + 22) === size &&
+        decode(bytes.subarray(local + 30, local + 30 + n)) === name,
+    );
+    const start = local + 30 + n + u16(local + 28);
+    requireGrading(start + size <= directory);
+    const data = bytes.subarray(start, start + size);
+    const intact = u32(local + 14) === crc && zipCRC(data) === crc;
+    requireGrading(intact || name === "results.xlsx");
+    entries.set(name, intact ? data : null);
+    local = start + size;
+    central += 46 + n + u16(central + 30) + u16(central + 32);
+  }
+  requireGrading(central === end && local === directory);
+  const raw = entries.get("grading.json");
+  requireGrading(raw.length <= 64 * 1024 * 1024, gradingErrors.large);
+  const state = JSON.parse(decode(raw), (k, x) =>
+    ["__proto__", "constructor", "prototype"].includes(k) ? undefined : x,
+  );
+  requireGrading(Number.isInteger(state?.format));
+  requireGrading(state.format <= 1, gradingErrors.newer);
+  requireGrading(state.format === 1);
+  return { state, entries };
+}
+
+function validateGrading({ state: s, entries }) {
+  const check = requireGrading,
+    text = (x, max = 4096) => typeof x === "string" && x.length <= max,
+    bool = (x) => typeof x === "boolean",
+    integer = (x, max, min = 0) => Number.isInteger(x) && x >= min && x <= max,
+    list = (a, n) => Array.isArray(a) && a.length <= n,
+    exact = (a, n) => list(a, n) && a.length === n,
+    record = (x) => x && typeof x === "object" && !Array.isArray(x),
+    version = (x) => text(x, 1) && "ABCD".includes(x);
+  const t = s.setup,
+    v = s.view;
+  check(text(s.build, 100) && text(s.time, 40) && Number.isFinite(Date.parse(s.time)));
+  check(record(t) && record(v) && ["19", "20", "21", "23"].includes(t.form));
+  const form = forms[t.form],
+    n = t.n,
+    allowed = letters.slice(0, form.rows[0].length);
+  check(
+    integer(n, form.rows.length, 1) &&
+      text(t.item, 100) &&
+      text(t.title, 100) &&
+      text(t.key, 65536),
+  );
+  check(
+    ["file", "typed", "page", "pdf"].includes(t.mode) &&
+      text(t.keyPage, 32) &&
+      text(t.fileNotice, 65536),
+  );
+  check(
+    bool(t.flip) &&
+      bool(t.last) &&
+      list(t.pdfVersions, s.files.length) &&
+      t.pdfVersions.every(version),
+  );
+  const rowKeys = new Set([
+    ...Object.keys(headings),
+    ...["B", "C", "D"].flatMap((l) => [" question", " choices", " answer"].map((k) => l + k)),
+  ]);
+  const validRows = (rs) =>
+    list(rs, 1024) &&
+    rs.every(
+      (r) =>
+        record(r) &&
+        text(r.answer) &&
+        Object.entries(r).every(([k, x]) => rowKeys.has(k) && text(x)),
+    );
+  check(validRows(t.retained) && t.retained.length >= t.rows.length);
+  for (const key of [t, s.applied]) {
+    check(
+      record(key) &&
+        validRows(key.rows) &&
+        text(key.sourceError, 65536) &&
+        integer(key.count, 4, 1) &&
+        bool(key.questions) &&
+        bool(key.order),
+    );
+    check(
+      record(key.exam) &&
+        Object.keys(key.exam).length === Object.keys(defaults).length &&
+        Object.keys(defaults).every((k) => text(key.exam[k])),
+    );
+  }
+  check(s.applied.rows.length === n);
+  check(list(s.files, 1000) && s.files.length > 0);
+  let count = 0;
+  for (const [i, f] of s.files.entries()) {
+    check(
+      text(f.name, 1024) && integer(f.count, 2000, 1) && entries.has("scan" + (i + 1) + ".pdf"),
+    );
+    count += f.count;
+  }
+  check(count <= 2000, gradingErrors.large);
+  check(entries.size === 1 + s.files.length + Number(entries.has("results.xlsx")));
+  const page = (x) => integer(x, count, 1),
+    ids = new Set(),
+    seen = new Set();
+  check(list(s.roster, 20000));
+  for (const r of s.roster) {
+    check(
+      record(r) &&
+        text(r.id, 8) &&
+        isId(r.id) &&
+        !ids.has(r.id) &&
+        r.name &&
+        bool(r.pad) &&
+        bool(r.drop),
+    );
+    for (const k of ["name", "seat", "originalSeat", "version", "pa", "notes"])
+      check(text(r[k], 32768));
+    ids.add(r.id);
+  }
+  check(list(s.pages, count) && s.pages.length > 0 && exact(s.failed, count - s.pages.length));
+  const token = (x) =>
+    text(x, 5) &&
+    (x === "-" ||
+      x === "*" ||
+      (!!x && [...x].every((l, i) => allowed.includes(l) && (!i || l > x[i - 1]))));
+  const points = (x) => Number.isFinite(x) && x >= 0 && x <= 1e104;
+  check(points(s.maximum) && integer(s.pending, count * (n + 2)));
+  let previous = 0;
+  for (const p of s.pages) {
+    check(p.page > previous);
+    previous = p.page;
+    check(
+      page(p.page) &&
+        !seen.has(p.page) &&
+        bool(p.flip) &&
+        bool(p.problem) &&
+        exact(p.m, 4) &&
+        p.m.every((x) => Number.isFinite(x) && Math.abs(x) < 1e5) &&
+        valid(p.m),
+    );
+    seen.add(p.page);
+    check([p.raw, p.id].every((x) => text(x, 8) && /^[0-9?]{8}$/.test(x)) && text(p.issue));
+    check(isId(p.id) || (p.id === p.raw && !p.confirmed));
+    check(
+      [p.section, p.last].every((x) => version(x) || x === "?") &&
+        (p.manual === undefined || version(p.manual)),
+    );
+    check(bool(p.confirmed) && bool(p.skip) && (p.draft === undefined || text(p.draft, 65536)));
+    check(exact(p.rows, n) && exact(p.items, n) && exact(p.camera, n));
+    for (const [i, row] of p.rows.entries()) {
+      check(exact(row, allowed.length) && exact(p.camera[i], 2) && p.camera[i].every(bool));
+      for (const [j, m] of row.entries()) {
+        check(
+          m.letter === allowed[j] &&
+            Number.isFinite(m.ink) &&
+            Math.abs(m.ink) <= 512 &&
+            [null, "X", "slash"].includes(m.cross),
+        );
+        check(
+          record(m.evidence) &&
+            ["shaded", "solid", "dot", "ring", "stroke", "residue"].every((k) =>
+              bool(m.evidence[k]),
+            ),
+        );
+      }
+      const q = p.items[i];
+      check(
+        token(q.answer) &&
+          ["settled", "suggest", "choose"].includes(q.status) &&
+          (q.decision === null || token(q.decision)) &&
+          (q.proposed === undefined || token(q.proposed)) &&
+          (q.accepted === undefined || bool(q.accepted)),
+      );
+    }
+    if (p.page !== s.kp)
+      check(exact(p.answers, n) && p.answers.every(token) && (p.total === null || points(p.total)));
+  }
+  check(s.kp === null || (seen.has(s.kp) && s.pages.length > 1));
+  for (const x of s.failed) {
+    check(page(x) && !seen.has(x));
+    seen.add(x);
+  }
+  check(list(s.pairs, 100000) && s.pairs.every((x) => text(x, 17) && /^\d{8}\/\d{8}$/.test(x)));
+  check(list(s.lists, 5));
+  for (const pair of s.lists) {
+    check(exact(pair, 2) && (pair[0] === "common" || version(pair[0])) && list(pair[1], n));
+    for (const item of pair[1]) {
+      check(
+        exact(item, 2) &&
+          integer(item[0], n - 1) &&
+          ["drop", "everyone", ...allowed].includes(item[1].action),
+      );
+      check(item[1].replaced === undefined || bool(item[1].replaced));
+    }
+  }
+  check(
+    ["Overview", "Questions", "Students", "Topics", "Sheets", "Similar answers"].includes(v.tab) &&
+      version(v.version),
+  );
+  check(["advanced", "hide", "topics", "setup", "editor"].every((k) => bool(v[k])));
+  check(v.current === undefined || page(v.current));
+  check(
+    v.focus === undefined ||
+      (exact(v.focus, 2) &&
+        s.pages.some((p) => p.page === v.focus[0] && p.page !== s.kp) &&
+        integer(v.focus[1], n - 1, -2)),
+  );
+  // Invalid edits must remain editable. Preserve the last usable rule set
+  // for decisions until the instructor fixes the editor.
+  const compute = (k) => plan(k.rows, { ...k, n, allowed });
+  let rules;
+  try {
+    rules = compute(t);
+  } catch (e) {
+    rules = { invalid: e.message };
+  }
+  const fallback = compute(s.applied);
+  if (rules.invalid) {
+    check(fallback.key.length === n);
+    rules = { ...fallback, invalid: rules.invalid };
+  }
+  return rules;
+}
+
+function gradingDifferences(job, s) {
+  const changes = [];
+  function compare(label, a, b) {
+    if (a !== b) changes.push(node("li", label + " · saved " + a + ", now " + b));
+  }
+  compare("Maximum", s.maximum, job.maximum);
+  compare("Decisions left", s.pending, job.pending);
+  for (const sheet of job.sheets) {
+    const saved = s.pages.find((p) => p.page === sheet.page);
+    compare("Page " + sheet.page + " total", saved.total, sheet.total);
+    sheet.answers.forEach((answer, i) =>
+      compare("Page " + sheet.page + " Q" + (i + 1), saved.answers[i], answer),
+    );
+  }
+  if (!changes.length) return;
+  const box = $("gradingWarning"),
+    ul = node("ul");
+  ul.tabIndex = 0;
+  for (const change of changes) ul.append(change);
+  box.replaceChildren(
+    node(
+      "strong",
+      "Results changed since saving. Check these differences before using the new scores.",
+    ),
+    ul,
+    button("Dismiss", () => {
+      box.hidden = true;
+      box.replaceChildren();
+    }),
+  );
+  box.hidden = false;
+}
+
+// Only the current confirmation card needs a crop. Queue identity stays
+// stable when the picture arrives and a late render cannot replace a new card.
+async function gradingCrop(job, s, i, target) {
+  if (!target || target.childNodes.length) return;
+  target.textContent = "Loading picture…";
+  let c;
+  try {
+    const version = i === -2;
+    c = await render(job.pdf, s.page, version ? 150 : 300, s.flip);
+    if (job !== session) return;
+    if (version) {
+      const pts = job.form.section.map((xy) => at(s.m, xy));
+      target.replaceChildren(
+        picture(
+          c,
+          Math.min(...pts.map((p) => p[0])) - 95,
+          Math.min(...pts.map((p) => p[1])) - 60,
+          300,
+          105,
+          400,
+          "Version on page " + s.page,
+        ),
+      );
+    } else
+      target.replaceChildren(
+        i < 0
+          ? detail(c, s, job.form.ids.flat(), 50, 108, "ID grid on page " + s.page)
+          : detail(
+              c,
+              s,
+              [job.form.labels[i], ...job.form.rows[i]],
+              76,
+              39,
+              "Question " + (i + 1) + " on page " + s.page,
+            ),
+      );
+  } catch {
+    target.textContent = "Could not show this crop. Check the original scan.";
+  } finally {
+    if (c) release(c);
+  }
+}
+function gradingUnread(job, page) {
+  const d = node("details");
+  d.append(
+    node(
+      "summary",
+      "Page " + page + job.pdf.source(page) + " could not be read and will not be graded.",
+    ),
+  );
+  d.ontoggle = async () => {
+    if (!d.open) return;
+    d.ontoggle = null;
+    let c;
+    try {
+      c = await render(job.pdf, page, 150);
+      if (job === session)
+        d.append(picture(c, 0, 0, c.width, c.height, 340, "Unread page " + page));
+    } catch {
+      d.append(node("p", "The PDF renderer could not display this page."));
+    } finally {
+      if (c) release(c);
+    }
+  };
+  $("failed").append(d);
+}
+function restoreGrading(s, files, pdf, rules) {
+  const t = s.setup,
+    v = s.view,
+    transfer = new DataTransfer();
+  for (const file of files) transfer.items.add(file);
+  const pages = s.pages.map((p) => {
+    const measured = p.rows.map((r, i) => {
+      if (p.camera[i][0]) r.camera = true;
+      if (p.camera[i][1]) r.cameraConflict = true;
+      return r;
+    });
+    return {
+      page: p.page,
+      raw: p.raw,
+      id: p.id,
+      issue: p.issue,
+      skip: p.skip,
+      confirmed: p.confirmed,
+      draft: p.draft,
+      manual: p.manual,
+      flip: p.flip,
+      m: p.m,
+      last: p.last,
+      section: p.section,
+      problem: p.problem,
+      rows: measured,
+      versionPhoto: node("span"),
+      photo: node("span"),
+      photos: measured.map(() => node("span")),
+    };
+  });
+  const job = {
+    ...rules,
+    files,
+    pdf,
+    pages,
+    failed: s.failed,
+    sheets: pages.filter((p) => p.page !== s.kp),
+    kp: s.kp,
+    roster: s.roster,
+    byID: new Map(s.roster.map((r) => [r.id, r])),
+    n: t.n,
+    form: { ...forms[t.form], section: versionBubbles(t.form) },
+    practice: false,
+    title: t.title.trim() || "Exam",
+    item: t.item.trim() || "Exam",
+    applied: s.applied,
+    selectedPairs: new Set(s.pairs),
+    dash: {
+      tab: v.tab,
+      sort: {},
+      hide: v.hide,
+      lists: new Map(s.lists.map(([k, list]) => [k, new Map(list)])),
+    },
+    reopened: true,
+    ready: true,
+  };
+  // Keep an active camera stack available for recovery, separately from
+  // the imported PDFs. No imported record is registered as a local capture.
+  if (stack.length) {
+    recovery = cameraMeta();
+    stack = [];
+    $("resumeStack").textContent = "Continue with " + units(recovery.pages.length, "camera sheet");
+    $("recover").hidden = false;
+  }
+  clearSession();
+  stackUI();
+  cameraSource(false);
+  $("scan").files = transfer.files;
+  job.inputs = { scan: $("scan").files, list: $("list").files, form: t.form, nq: String(t.n) };
+  for (const id of ["form", "title", "item", "mode", "key", "keyPage"]) $(id).value = t[id];
+  $("nq").max = job.form.rows.length;
+  $("nq").value = t.n;
+  setVersions(t.count, t.questions, t.order);
+  $("lastVersion").checked = t.last;
+  $("flip").checked = t.flip;
+  $("advanced").checked = v.advanced;
+  if (v.version) $("versionView").add(new Option(v.version, v.version));
+  $("pdfVersions")
+    .querySelectorAll("select")
+    .forEach((el, i) => (el.value = t.pdfVersions[i] || ""));
+  exam = t.exam;
+  rows = t.rows;
+  retained = t.retained;
+  rows.forEach((r, i) => (retained[i] = r));
+  sourceError = t.sourceError;
+  fileNotice = t.fileNotice;
+  examControls();
+  keyControls();
+  topicFields(v.topics);
+  preview();
+  listScans(pdf.parts);
+  savedRoster = job.roster.length ? job.roster : null;
+  showRosterNotes(job);
+  for (const page of s.failed) gradingUnread(job, page);
+  for (const [j, p] of pages.entries()) {
+    assignVersion(job, p);
+    p.items = p.rows.map((row, i) => {
+      const q = interpret(row, p.layout.rules[i]),
+        saved = s.pages[j].items[i];
+      // A scoring trial may intentionally have kept an older interpretation.
+      q.answer = saved.answer;
+      q.status = saved.status;
+      q.decision = saved.decision;
+      if (saved.accepted !== undefined) q.accepted = saved.accepted;
+      if (saved.proposed !== undefined) q.proposed = saved.proposed;
+      return q;
+    });
+    p.check = p.items.filter((q) => q.status !== "settled");
+  }
+  session = job;
+  drawCards(job);
+  if (v.focus) {
+    const [page, i] = v.focus,
+      p = pages.find((x) => x.page === page);
+    job.queueChoice = i === -2 ? p.versionPhoto : i === -1 ? p : p.items[i];
+    job.reviewing = true;
+  }
+  job.current = job.sheets.find((p) => p.page === v.current);
+  job.rebuild = true;
+  foldSetup(!v.setup);
+  foldKey(v.editor);
+  $("error").textContent = job.invalid;
+  $("status").textContent = units(s.failed.length, "unread page");
+  update(job);
+  markSaved(job);
+  gradingDifferences(job, s);
+  const date = new Date(s.time).toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+  $("gradingStatus").textContent =
+    "Opened " +
+    job.title +
+    ", saved " +
+    date +
+    ". " +
+    units(job.sheets.length, "sheet") +
+    ", " +
+    units(job.pending, "decision") +
+    " left.";
+  $("gradingStatus").focus();
+}
+async function openGrading(file) {
+  if (!file || gradingTask || $("setup").disabled || $("keyRows").inert) return;
+  const task = {};
+  gradingLock(task);
+  const prior = $("gradingStatus").textContent;
+  $("gradingStatus").textContent = "Opening grading…";
+  let pdf;
+  try {
+    requireGrading(file.size <= gradingLimit, gradingErrors.large);
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (task !== gradingTask) return;
+    const archive = gradingArchive(bytes),
+      s = archive.state;
+    const rules = validateGrading(archive);
+    const files = s.files.map(
+      ({ name }, i) =>
+        new File([archive.entries.get("scan" + (i + 1) + ".pdf")], name, {
+          type: "application/pdf",
+        }),
+    );
+    pdf = await openScan(files);
+    if (task !== gradingTask) return;
+    requireGrading(pdf.parts.every((p, i) => p.last - p.first + 1 === s.files[i].count));
+    if (
+      (session ||
+        stack.length ||
+        gradingChanged() ||
+        savedRoster ||
+        $("scan").files.length ||
+        $("list").files.length ||
+        $("key").value) &&
+      !confirm("Replace the current setup and grading with this saved file?")
+    ) {
+      $("gradingStatus").textContent = prior;
+      return;
+    }
+    restoreGrading(s, files, pdf, rules);
+    pdf = null;
+  } catch (e) {
+    if (task === gradingTask)
+      $("gradingStatus").textContent = Object.values(gradingErrors).includes(e.message)
+        ? e.message
+        : gradingErrors.broken;
+  } finally {
+    if (task === gradingTask) gradingLock(null);
+    if (pdf) await pdf.destroy().catch(() => {});
+  }
+}
+$("saveGrading").onclick = $("saveResults").onclick = saveGrading;
+$("openGrading").onclick = () => {
+  if (!gradingTask) $("gradingFile").click();
+};
+$("gradingFile").onchange = () => {
+  const file = $("gradingFile").files[0];
+  $("gradingFile").value = "";
+  return openGrading(file);
+};
 
 // Comparisons have no reference to the grading session. Keep the workbook
 // reader independent of row order, column letters and the live key editor.
@@ -8662,6 +9477,7 @@ function readExam(bytes) {
     title,
     section: "",
     date: "",
+    responses: JSON.stringify([...answers]),
     students,
     missing,
     padded,
@@ -9072,23 +9888,37 @@ $("examFiles").onchange = async () => {
     }
     $("examStatus").textContent = "Reading workbook " + (i + 1) + " of " + files.length;
     try {
-      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (file.size > gradingLimit) throw Error(gradingErrors.large);
+      let bytes = new Uint8Array(await file.arrayBuffer());
       if (c !== comparison) return;
-      if (!/\.xlsx$/i.test(file.name) || bytes[0] !== 80 || bytes[1] !== 75)
-        throw Error("Choose an XLSX Results workbook.");
-      if (
-        c.exams.some(
-          (e) => e.bytes.length === bytes.length && e.bytes.every((b, j) => b === bytes[j]),
-        )
-      )
+      if (bytes[0] !== 80 || bytes[1] !== 75)
+        throw Error("Choose an XLSX Results workbook or saved grading.");
+      const archive = gradingArchive(bytes, true);
+      if (archive) {
+        const { state, entries } = archive;
+        const title = state.setup.title.trim() || "Exam";
+        if (Number.isInteger(state.pending) && state.pending > 0) {
+          errors.push(title + " still has " + units(state.pending, "decision") +
+            " left. Open it, finish them and save again.");
+          continue;
+        }
+        // Detach the workbook so comparison never retains the scan.
+        bytes = entries.get("results.xlsx")?.slice();
+        if (!bytes) throw Error("Check the key and results, then save grading again.");
+      }
+      const exam = readExam(bytes);
+      // Excel creation dates and ZIP timestamps can differ on a second export.
+      const signature = JSON.stringify([exam.title, exam.key, exam.responses, exam.mapped, exam.unaligned, [...exam.students]]);
+      if (c.exams.some(e => (archive || e.grading) ? e.signature === signature :
+            e.bytes.length === bytes.length && e.bytes.every((b, j) => b === bytes[j])))
         throw Error("This workbook was already added.");
-      c.exams.push({ ...readExam(bytes), bytes });
+      c.exams.push({ ...exam, bytes, signature, grading: !!archive });
     } catch (e) {
       errors.push(
         "File " +
           (i + 1) +
           " · " +
-          (/^(Choose |Check |Practice |There |This workbook |The percent )/.test(e.message)
+          (Object.values(gradingErrors).includes(e.message) || /^(Choose |Check |Practice |There |This workbook |The percent )/.test(e.message)
             ? e.message
             : "Cannot read this Results workbook."),
       );
@@ -9947,10 +10777,19 @@ $("practice").onclick = async () => {
         "The scanner scores the sheets again as you edit. Check for new decisions and download fresh files. Earlier downloads stay unchanged.",
       ],
     },
+    save: {
+      title: "Save and continue later",
+      steps: [
+        "After reading, choose Save grading in Confirm or Results. You can pause with decisions left, a partly entered ID or a key error. This option is unavailable in the practice class.",
+        "Keep the dated .grading file like your gradebook. It contains scans, names, IDs and scores. It has no password. Check that you have the file before clearing or leaving.",
+        "On this device or another, choose Open saved grading at the top. Select the file. The page uses the saved readings and calculates scores again. Check any differences listed before using the results.",
+        "Finish the decisions or edit the key, then save a new file. Earlier copies stay unchanged. A completed file also works in Compare exams.",
+      ],
+    },
     files: {
       title: "Downloads",
       paragraphs: [
-        "Finish confirmation first. Keep identified files with authorized grading staff.",
+        "Save grading can keep unfinished work. Finish confirmation before downloading results. Keep identified files with authorized grading staff.",
         "`Results workbook` includes names when available, scores, answers and analysis. `Brightspace CSV` is the file intended for grade import. It uses IDs instead of names. Its points column carries the `Brightspace grade item` name followed by Points Grade. Import is untested.",
         "Open `More files` for these reports.",
         "`Class report PDF` summarizes the class without student names. Review it before sharing, especially for a small class.",
@@ -9962,7 +10801,7 @@ $("practice").onclick = async () => {
     privacy: {
       title: "Privacy",
       steps: [
-        "Work on a trusted computer. The scanner processes files here. PDF scans stay in memory. Camera sheets, key and decisions stay in this browser for recovery for up to seven days. The class list is never saved. Save and clear before leaving.",
+        "Work on a trusted computer. The scanner processes files here. PDF scans stay in memory unless you save a file. Camera sheets, key and decisions stay in this browser for recovery for up to seven days. Camera recovery omits the class list. Saved grading includes the parsed class list. Save and clear before leaving.",
         "Choose `Hide names` before showing the dashboard. It hides names, IDs and seats there. It does not hide them in `Sheets`, confirmation or downloaded files.",
         "Slips and the ZIP contain names and IDs. Give a slip only to its own student.",
         "Choose `Clear session` before leaving. It does not erase original files or downloads. Protect those like a roster. The copying report can include names and IDs. Choose Page numbers only to leave out names, IDs and seats.",
@@ -9983,7 +10822,7 @@ $("practice").onclick = async () => {
       steps: [
         "Set the form and question count. Choose Camera. Lay one sheet flat on a plain surface that is not black. A black surface hides the corner squares. Hold the phone level above it. Put light to the side so your shadow falls away.",
         "Choose Start camera. Fit the three squares in the outline and hold still. Change sheets after the flash. For live scores, type or load the key first, or choose Capture the key.",
-        "Choose Finish and Send sheets to a computer. Open that PDF under Scanned sheets on the computer. Load your key and class list there. Or choose Read sheets on the phone.",
+        "Choose Finish and Send sheets to a computer. Open that PDF under Scanned sheets on the computer. Load your key and class list there. Or choose Read sheets on the phone, then Save grading to keep decisions too. Opening a grading does not replace camera recovery.",
         "Check the Annotated PDF. A paper scan is safer for faint marks and erasures. Check the saved file before choosing Delete from this phone.",
       ],
     },
@@ -10007,7 +10846,7 @@ $("practice").onclick = async () => {
     compare: {
       title: "Compare exams",
       steps: [
-        "Choose Compare exams at the top of the page. Load two to twelve Results workbooks. Set dates or move undated exams into order. Back to grading clears the comparison.",
+        "Choose Compare exams at the top of the page. Load two to twelve Results workbooks or completed saved gradings. Set dates or move undated exams into order. Back to grading clears the comparison.",
         "Check IDs before comparing students. Standing is the gap from that exam's average. Exams differ in difficulty. A plain average across exams is not a course grade.",
         "Join topic spellings for this view only. Compare groups only on the same exam. Advanced analysis shows question results when their order is known.",
         "Hide names before projecting. The comparison workbook contains names and IDs. The class trends PDF uses exam numbers and topic labels. Keep labels free of personal details.",
