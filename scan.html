@@ -181,18 +181,30 @@ body:has(#guide[open])>:not(#paperGuide),#guide[open]::backdrop{display:none!imp
 #sourceBar [aria-pressed=true]{background:var(--teal);color:white}
 #viewfinder{padding:0;border:0;color:white;background:#061225;width:100vw;max-width:none;height:100dvh;max-height:none;overflow:hidden}
 #live{width:100%;height:100%;object-fit:contain}
-#target{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vw,51dvh);aspect-ratio:8.5/11;border:2px dashed white;box-shadow:0 0 0 100vmax #07152455}
+/* The picture and its outline live between the two bars, so nothing can cover a corner. */
+#viewfinder[open]{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
+#camStage{position:relative;overflow:hidden;container-type:size}
+#live{position:absolute;inset:0}
+#target{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88cqw,(100cqh - 24px)*8.5/11);aspect-ratio:8.5/11;border:2px dashed white;box-shadow:0 0 0 100vmax #07152455}
 #target i{position:absolute;width:20px;height:20px;background:white;outline:1px solid #142842}
 #target i:nth-child(2){right:0}#target i:last-child{bottom:0}#target i.found{background:#41f9a1}
-#camTop,#camBottom,#captured{position:absolute;inset:0 0 auto;background:#071524db;padding:calc(env(safe-area-inset-top) + 12px) 12px 12px;text-align:center}
-#camBottom{inset:auto 0 0;padding:8px 6px calc(env(safe-area-inset-bottom) + 10px)}
-#camBottom .actions{justify-content:center;gap:6px;margin:5px auto}
-#camBottom button{min-height:46px;padding:9px;font-size:.91rem}
-#camTop{font-size:1.2rem}#camCount{margin-right:14px}
-#captured{top:37%;font-size:1.7rem;font-weight:700}
+#camTop,#camBottom{background:#071524;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px}
+#camTop{display:flex;align-items:center;gap:14px;font-size:1.1rem;min-height:56px}#hint{flex:1}
+#camBottom{padding:10px 14px calc(env(safe-area-inset-bottom) + 12px);text-align:center}
+#camBottom .shoot{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:0}
+#undoSheet{justify-self:start}#finishCamera{justify-self:end}
+#viewfinder button{min-height:46px;padding:9px 14px;font-size:.95rem;border-color:transparent;background:#ffffff24;color:white}
+#viewfinder button:hover:enabled{background:#ffffff3d}
+#viewfinder button[aria-pressed=true]{background:#d9fbef;color:#07352f}
+#viewfinder #snap{width:70px;height:70px;border-radius:50%;padding:0;background:white;border:4px solid #071524;outline:3px solid white;outline-offset:0;font-size:0}
+#viewfinder #snap:focus-visible{outline-color:#52b4ff}
+#camOptions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}
+#duplicates{margin-bottom:12px}#duplicates button{margin:6px 3px 0}
+#captured{position:absolute;inset:37% 0 auto;background:#071524db;padding:12px;text-align:center;font-size:1.7rem;font-weight:700}
 #viewfinder.flash::after{content:"";position:absolute;inset:0;background:white;opacity:.65;pointer-events:none}
 #stackBar button{margin:5px}
-@media (orientation:landscape){#target{width:min(68vw,103dvh);aspect-ratio:11/8.5}#camBottom .actions{display:inline-flex}}
+@media (orientation:landscape){#target{width:min(88cqw,(100cqh - 24px)*11/8.5);aspect-ratio:11/8.5}}
+@media (orientation:landscape) and (max-height:560px){#viewfinder[open]{grid-template:auto minmax(0,1fr)/minmax(0,1fr) auto}#camTop{grid-column:1/3}#camBottom{display:flex;align-items:center;gap:10px;max-width:46vw;overflow:auto;padding-right:calc(env(safe-area-inset-right) + 12px)}#camBottom .shoot{display:flex;flex-direction:column-reverse}#camOptions{flex-direction:column;margin:0}#camOptions,#duplicates{max-height:100%}}
 #pairDialog{width:min(930px,96vw);max-height:90dvh;border:0;border-radius:12px;padding:20px;color:var(--ink)}
 #pairDialog::backdrop,#copyChoice::backdrop{background:#10243bad}
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;overflow-wrap:anywhere;margin:10px 0}
@@ -371,15 +383,15 @@ body:has(#guide[open])>:not(#paperGuide),#guide[open]::backdrop{display:none!imp
 <dialog id="pairDialog" aria-labelledby="pairTitle"><div class="line"><h2 id="pairTitle">Compare sheets</h2><button class="push" onclick="this.closest('dialog').close()">Close</button></div><div id="pairBody"></div></dialog>
 <dialog id="copyChoice" aria-label="Copying report PDF"><form method="dialog"><h2>Copying report PDF</h2><label>Identify students by<select id="copyMode"><option value="pages">Page numbers only</option><option value="names">Names and IDs</option></select></label><p>This is a reason to look, not proof.</p><button value="make" class="primary">Create PDF</button> <button value="cancel">Cancel</button></form></dialog>
 <dialog id="viewfinder" aria-label="Camera">
-<video id="live" playsinline muted></video>
+<div id="camTop"><strong id="camCount"></strong><span id="hint" role="status"></span><button id="camMore" aria-expanded="false" aria-controls="camOptions">Options</button></div>
+<div id="camStage"><video id="live" playsinline muted></video>
 <div id="target"><i></i><i></i><i></i></div>
-<div id="camTop"><strong id="camCount"></strong> <span id="hint" role="status"></span></div>
-<div id="captured" role="status" hidden></div>
+<div id="captured" role="status" hidden></div></div>
 <div id="camBottom">
-<div id="duplicates" hidden>Possible duplicate. Which sheet should count?
+<div id="duplicates" hidden>Possible duplicate. Which sheet should count?<br>
 <button id="keepNew">Keep new</button><button id="keepOld">Keep old</button><button id="keepBoth">Keep both for review</button></div>
-<div class="actions"><button id="lens">Switch camera</button><button id="torch" hidden>Light off</button><button id="mirror">Mirror preview</button><button id="quiet">Sound on</button><button id="privateCam">Hide names</button></div>
-<div class="actions"><button id="undoSheet">Undo last</button><button id="snap" class="primary">Capture now</button><button id="finishCamera">Finish</button></div></div>
+<div id="camOptions" hidden><button id="lens">Switch camera</button><button id="torch" hidden>Light off</button><button id="mirror">Mirror preview</button><button id="quiet">Sound on</button><button id="privateCam">Hide names</button></div>
+<div class="shoot"><button id="undoSheet">Undo last</button><button id="snap" aria-label="Capture now">Capture now</button><button id="finishCamera">Finish</button></div></div>
 </dialog>
 <dialog id="sharing"><p id="shareNote"></p><button id="shareReady">Share file</button> <button id="shareSave" hidden>Download</button> <button id="cancelShare">Cancel</button></dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
@@ -2438,6 +2450,10 @@ function camError(e) {
 let lensId,
   silent = false,
   hideCamera = false;
+function cameraOptions(on) {
+  $("camOptions").hidden = !on;
+  $("camMore").setAttribute("aria-expanded", String(on));
+}
 async function startCamera(key = false) {
   if (cameraRun || practicing || recovery) return;
   const n = keyCount(),
@@ -2454,6 +2470,7 @@ async function startCamera(key = false) {
   reset();
   const run = (cameraRun = { key, n, number, form, frames: [], absent: 0, last: Date.now() });
   $("hint").textContent = "Opening camera…";
+  cameraOptions(false);
   $("viewfinder").showModal();
   $("viewfinder").scrollTop = 0;
   $("privateCam").textContent = hideCamera ? "Show names" : "Hide names";
@@ -2810,6 +2827,7 @@ function setupCamera() {
   };
   $("finishCamera").onclick = () => stopCamera();
   $("viewfinder").oncancel = () => stopCamera();
+  $("camMore").onclick = () => cameraOptions($("camOptions").hidden);
   $("mirror").onclick = (e) => {
     const on = e.target.getAttribute("aria-pressed") !== "true";
     e.target.setAttribute("aria-pressed", on);
@@ -8545,7 +8563,7 @@ initSteps();
 
 // Format 1. Store original files and measurements separately from the check
 // values. Only the measurements and the instructor's decisions drive grading.
-const gradingBuild = "39d4cc080b66fc26";
+const gradingBuild = "627d5369ab31d265";
 const gradingErrors = {
   wrong: "This is not a saved grading file.",
   broken: "The saved grading file is damaged or cut off.",
@@ -10821,7 +10839,7 @@ $("practice").onclick = async () => {
       title: "Scan with a phone",
       steps: [
         "Set the form and question count. Choose Camera. Lay one sheet flat on a plain surface that is not black. A black surface hides the corner squares. Hold the phone level above it. Put light to the side so your shadow falls away.",
-        "Choose Start camera. Fit the three squares in the outline and hold still. Change sheets after the flash. For live scores, type or load the key first, or choose Capture the key.",
+        "Choose Start camera. Fit the three squares in the outline and hold still. Change sheets after the flash. The round button captures by hand. Options holds the light, sound and preview settings. For live scores, type or load the key first, or choose Capture the key.",
         "Choose Finish and Send sheets to a computer. Open that PDF under Scanned sheets on the computer. Load your key and class list there. Or choose Read sheets on the phone, then Save grading to keep decisions too. Opening a grading does not replace camera recovery.",
         "Check the Annotated PDF. A paper scan is safer for faint marks and erasures. Check the saved file before choosing Delete from this phone.",
       ],
