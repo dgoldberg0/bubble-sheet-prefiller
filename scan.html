@@ -1,9 +1,13 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#142842">
+<meta name="apple-mobile-web-app-title" content="Bubble Scanner">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACoUlEQVR42u3dwY3CMBAF0BwpgCKog0440n8BoQEEicfjeJI3+seVFZmnSNgf7XJ/PEW+ZrEFAofAIXAIHAKHwCFwCBwCh8AhAofAIXAIHAKHwCFwCBwCR4esJjxwGDgMHHDAAQcccMABBxxwwAEHHHDAAQcccBg4DBxwwAEHHHDAcQCO2/t1wcABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAYdxtwIHHHDAAQcccMABBxxwwAEHHHDAAYeBw8ABBxxwwAEHHHDAUQFHpABxsvXh+LOtHT/CcuvDsXVng59fxfXh+PUq7vX5ZXT4Bjw/HOuWvYt8fnkdz+znVzDeumtt+5vdAU59fjh27NfkOLo//6VxjPwwMnxkPz8ccMABBxxtONq+HcyDI+n54fDmgAMOOOCAwzmHcw4npE5I3a24W3Er61ZWn0OfQxNME0yHVIcUDgOHgQMOOOCAAw444IADDjjggAMOOOCAAw4Dh7sVOMLb6lYWDn0OOGI7O1tTK3t9OAp3PLPX1z4v3A5ftc9Pg6PvHw9Y3y/eCv8izS/e4IADDjiuiaPt28fh68PhzQEHHHDAAYdzDuccTkidkLpbcbfiVtatrD6HPocmmCaYDqkOKRwGDgMHHHDAAQcccMABBxxwwAEHHHDAAQccBg53K3CEt9WtLBz6HHDsfBWXboLFfcBRuOPZIEOHdN7/Dpm9fl8fcJznR0pwVP2P1NnrZ/iAAw444ICjDUfbt4N51ofDmwMOOOCAAw7nHM45nJA6IXW34m7FraxbWTj0OeDQBNME0yHVIdU+HzVwGDgMHHDAAQcccMABBxxwwAEHHHDAAQcccBg4DBxSLHAIHAKHwCFwCBwCh8AhcAgcAocIHAKHwCFwCBwCh8AhcMhp8wHNbBeb6sugTgAAAABJRU5ErkJggg==">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACoUlEQVR42u3dwY3CMBAF0BwpgCKog0440n8BoQEEicfjeJI3+seVFZmnSNgf7XJ/PEW+ZrEFAofAIXAIHAKHwCFwCBwCh8AhAofAIXAIHAKHwCFwCBwCR4esJjxwGDgMHHDAAQcccMABBxxwwAEHHHDAAQcccBg4DBxwwAEHHHDAcQCO2/t1wcABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAYdxtwIHHHDAAQcccMABBxxwwAEHHHDAAYeBw8ABBxxwwAEHHHDAUQFHpABxsvXh+LOtHT/CcuvDsXVng59fxfXh+PUq7vX5ZXT4Bjw/HOuWvYt8fnkdz+znVzDeumtt+5vdAU59fjh27NfkOLo//6VxjPwwMnxkPz8ccMABBxxtONq+HcyDI+n54fDmgAMOOOCAwzmHcw4npE5I3a24W3Er61ZWn0OfQxNME0yHVIcUDgOHgQMOOOCAAw444IADDjjggAMOOOCAAw4Dh7sVOMLb6lYWDn0OOGI7O1tTK3t9OAp3PLPX1z4v3A5ftc9Pg6PvHw9Y3y/eCv8izS/e4IADDjiuiaPt28fh68PhzQEHHHDAAYdzDuccTkidkLpbcbfiVtatrD6HPocmmCaYDqkOKRwGDgMHHHDAAQcccMABBxxwwAEHHHDAAQccBg53K3CEt9WtLBz6HHDsfBWXboLFfcBRuOPZIEOHdN7/Dpm9fl8fcJznR0pwVP2P1NnrZ/iAAw444ICjDUfbt4N51ofDmwMOOOCAAw7nHM45nJA6IXW34m7FraxbWTj0OeDQBNME0yHVIdU+HzVwGDgMHHDAAQcccMABBxxwwAEHHHDAAQcccBg4DBxSLHAIHAKHwCFwCBwCh8AhcAgcAocIHAKHwCFwCBwCh8AhcMhp8wHNbBeb6sugTgAAAABJRU5ErkJggg==">
 <title>Bubble Sheet Scanner | Queens College Physics</title>
 <style>
-:root{--ink:#152741;--muted:#526477;--accent:#962248;--rule:#d4dde6;--teal:#086961;--wash:#edf7f5}
-*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f3f6f9;font:16px/1.48 system-ui,"Segoe UI",sans-serif}
+:root{--ink:#152741;--muted:#526477;--accent:#962248;--rule:#d4dde6;--teal:#086961;--wash:#edf7f5;--page:#f1f4f8;--navy:#142842;--amber:#f2b84b;--rail:212px}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--page);font:16px/1.48 system-ui,"Segoe UI",sans-serif}
 main,.wrap{width:min(1030px,94%);margin:auto}header{background:#142842;color:white;border-bottom:4px solid #b33957}
 .wrap,.line,.actions,.summary{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
 .wrap{padding:24px 0;justify-content:space-between}.brand{display:flex;align-items:center;gap:17px}
@@ -22,7 +26,7 @@ input[type=file]{border:1px dashed #8ba1b9;background:#f6f9fc;padding:14px;font-
 input::file-selector-button{background:white;border:1px solid #bfcedc;color:#21476e;padding:8px 12px;border-radius:6px;margin-right:12px;cursor:pointer;font-weight:600}
 fieldset{margin:0;border:0;padding:0;min-width:0}button{font-weight:650;padding:9px 15px;cursor:pointer}
 button:hover:enabled,input::file-selector-button:hover{background:#edf2f7}
-.primary{background:var(--accent);border-color:var(--accent);color:white}.primary:hover:enabled{background:#77183a}
+.primary{background:var(--teal);border-color:var(--teal);color:white}.primary:hover:enabled{background:#064b46}
 button:disabled{opacity:.53;cursor:default}button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:white}
 :focus-visible{outline:3px solid #328dd7;outline-offset:3px}summary{color:#284d76;cursor:pointer;font-weight:600}
 details p{margin-top:8px}progress{accent-color:var(--teal);flex:1;min-width:100px}#parsed{display:flex;flex-wrap:wrap;gap:5px}
@@ -91,15 +95,12 @@ details p{margin-top:8px}progress{accent-color:var(--teal);flex:1;min-width:100p
 @media(max-width:750px){.dashColumns,.topicLine{grid-template-columns:1fr;gap:4px}#out .summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}#out .summary strong{font-size:1.05rem}#out select{max-width:100%}}
 
 .push{margin-left:auto}#practiceNotice{margin-bottom:16px}#setupTitle,#setupSummary,#reviewStatus{overflow-wrap:anywhere;min-width:0}
-section>.line>*{margin-top:0;margin-bottom:0}#setupSummary{flex:1;order:1}#change{order:2}#clear{order:3;font-size:.88rem}
+section>.line>*{margin-top:0;margin-bottom:0}
 .keyBar{margin-top:14px;border-top:1px solid var(--rule);padding-top:14px}
 #tools,#moreFiles{margin-top:0}#cards:empty{display:none}
 #cards .card{border:none;padding:10px 0}#cards [aria-pressed=true],#hideNames[aria-pressed=true]{background:var(--teal);color:white}
 #reviewStatus,#cards h3,#out p{overflow-wrap:anywhere}
 .switch{display:flex;align-items:center;gap:8px}.switch input{width:20px;height:20px;margin:0;accent-color:var(--teal)}
-#tabs{display:flex;flex-wrap:wrap;margin:18px 0;border-bottom:1px solid var(--rule)}
-#tabs button{border:none;border-radius:0;border-bottom:3px solid transparent;font-size:.94rem;padding:10px 13px;color:var(--muted)}
-#tabs [aria-selected=true]{border-color:var(--teal);color:var(--teal);background:var(--wash)}
 #out .dashColumns{grid-template-columns:1fr 1fr}
 #out .overview th{position:static;white-space:normal;width:55%}
 #out .overview td{font-weight:650}
@@ -120,7 +121,6 @@ section>.line>*{margin-top:0;margin-bottom:0}#setupSummary{flex:1;order:1}#chang
 .guideLink,#guidePage .jump{color:var(--teal);text-decoration:underline;text-underline-offset:3px;border:0;padding:8px;background:transparent}
 #printGuide{margin-top:0}
 #guideMatches{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-header .privacy{margin-left:auto}
 #guide{width:min(940px,96vw);height:min(740px,94dvh);max-height:96dvh;max-width:96vw;padding:0;border:none;border-radius:14px;color:var(--ink)}
 #guide::backdrop{background:#12243b99}
 body:has(#guide[open]){overflow:hidden}
@@ -150,7 +150,6 @@ body:has(#guide[open]){overflow:hidden}
 #guide>.line button{padding:10px}
 #guidePage{padding:15px 18px}
 #guideHeading{font-size:1.2rem}
-header .privacy{margin-left:0}
 }
 @media print{
 body:has(#guide[open]){background:white;overflow:visible}
@@ -172,7 +171,6 @@ body:has(#guide[open])>:not(#paperGuide),#guide[open]::backdrop{display:none!imp
 #out #items button.info{margin:3px}
 #out .check{border:1px solid #adbdcc;background:white}
 #out .gridWrap button{overflow-wrap:normal}
-#setupSummary[hidden]+button{margin-left:auto}
 @media(min-width:900px){#out #items table{font-size:.82rem}#out #items th>button:first-child{font-size:.82rem}}
 .versionFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:10px;margin-top:8px}
 #versionSetup{padding:12px;background:var(--wash);border-radius:9px;margin-top:10px}
@@ -235,29 +233,956 @@ body:has(#guide[open])>:not(#paperGuide),#guide[open]::backdrop{display:none!imp
 #gradingStatus:focus{outline:none}#importNotes{margin-top:8px}
 #gradingWarning{border-left:4px solid currentColor;padding:10px;background:#fff4e4}
 #gradingWarning ul{max-height:16em;overflow:auto;padding-left:22px}
-@media print{#saveBar,#saveResults,#openGrading{display:none}}
+@media print{#saveBar,#openGrading{display:none}}
+body {
+  background: var(--page);
+  padding-left: var(--rail);
+  font-variant-numeric: tabular-nums;
+}
+#skipNav {
+  padding: 10px;
+  background: white;
+  color: var(--teal);
+  position: fixed;
+  top: -200px;
+  left: 1em;
+  z-index: 30;
+}
+#skipNav:focus {
+  top: 1em;
+}
+:focus-visible {
+  outline: 3px solid #2870bf;
+  outline-offset: 2px;
+}
+#rail {
+  background: var(--navy);
+  color: white;
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--rail);
+  padding: 24px 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  z-index: 12;
+}
+#rail .brand {
+  gap: 10px;
+  padding: 0 6px 16px;
+}
+#rail .brand svg {
+  width: 36px;
+  flex: none;
+}
+#rail .dept {
+  display: none;
+}
+#rail h1 {
+  font-size: 1.1rem;
+  line-height: 1.15;
+}
+#rail h2,
+#rail p {
+  font-size: 0.82rem;
+  color: #c1d2e4;
+  font-weight: 500;
+  margin: 20px 10px 7px;
+}
+#rail p {
+  margin-top: auto;
+  padding-top: 32px;
+}
+#rail button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  color: white;
+  border: 1px solid transparent;
+  text-align: left;
+  padding: 10px;
+  width: 100%;
+  font-size: 0.93rem;
+  flex: none;
+  min-height: 44px;
+}
+#rail button:disabled {
+  opacity: 1;
+  color: #a2b4c9;
+}
+#rail button:enabled:hover,
+#rail button[aria-current] {
+  background: #324963;
+}
+#rail button[aria-current] {
+  box-shadow: inset 3px 0 #74e5d1;
+}
+#rail button:focus-visible {
+  outline-color: var(--amber);
+}
+#badge:not(:empty) {
+  background: var(--amber);
+  color: var(--ink);
+  border-radius: 1em;
+  padding: 0 8px;
+  margin-left: auto;
+}
+#bar {
+  background: white;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid var(--rule);
+  padding: 15px 3%;
+  flex-wrap: wrap;
+}
+#examInfo {
+  flex: 1 1 150px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#examTitle {
+  font-size: 1.22rem;
+  line-height: 1.3;
+}
+#setupSummary,
+#saveBar small {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+#saveBar {
+  margin: 0;
+  gap: 8px;
+}
+#saveBar small {
+  max-width: 190px;
+}
+#moreFiles > summary {
+  border-radius: 9px;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 650;
+  padding: 11px 20px;
+  min-height: 44px;
+}
+#exportMenu {
+  position: absolute;
+  right: 2%;
+  top: 100%;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  width: min(380px, 96%);
+  padding: 16px;
+  background: white;
+  box-shadow: 0 12px 32px #15274124;
+  max-height: 70dvh;
+  overflow: auto;
+}
+#exportMenu .downloadHead {
+  margin: 0;
+  border: none;
+  padding: 0;
+  justify-content: space-between;
+}
+#downloads .actions {
+  display: grid;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+}
+#downloads button {
+  text-align: left;
+}
+#messages > *:not(:empty) {
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+main {
+  width: 94%;
+  max-width: 1500px;
+}
+main :is(.fields > *, .line > *, .step, .dashColumns > *, #viewer, #spread > *, #confirmGrid > *),
+header > * {
+  min-width: 0;
+}
+main section {
+  border-radius: 16px;
+}
+#setupScreen,
+#confirmStep,
+#results {
+  background: none;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+}
+#setupScreen > .line,
+#confirmStep > .line,
+#results > .line {
+  margin-bottom: 14px;
+}
+.step,
+#centerCard,
+#whole,
+#queueList,
+.resultPanel > .gridWrap,
+.resultPanel > .dashColumns > div,
+#review,
+#automatic {
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  padding: 18px;
+}
+.step {
+  margin: 12px 0;
+}
+.step small {
+  color: var(--muted);
+}
+.step > h3 {
+  display: inline-block;
+  margin-right: 12px;
+}
+#readBar {
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  border-radius: 16px 16px 0 0;
+  position: sticky;
+  bottom: 0;
+  padding: 10px;
+  z-index: 3;
+}
+#read {
+  margin-left: auto;
+}
+#confirmGrid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(170px, 0.8fr) 1.6fr 1fr;
+  align-items: start;
+}
+#queueList {
+  overflow: auto;
+  max-height: 70vh;
+}
+#queueList button {
+  margin-top: 8px;
+  width: 100%;
+  text-align: left;
+  border-color: transparent;
+}
+#queueList small {
+  display: block;
+  font-weight: 400;
+}
+#queueList button[aria-current] {
+  background: var(--wash);
+  border-color: var(--teal);
+  color: var(--teal);
+}
+#confirmPicture img {
+  width: 100%;
+  height: auto;
+}
+#shortcuts {
+  font-size: 0.88rem;
+  margin-top: 12px;
+}
+/* An ID grid is tall. Keep the ID field and its button in view. */
+#cards img {
+  max-height: 44vh;
+  object-fit: contain;
+}
+#cards .answerChoice {
+  min-width: 44px;
+  min-height: 44px;
+}
+#out .dashColumns {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+#out .overview {
+  grid-column: 1/-1;
+}
+#out .overview tbody {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+#out .overview tr {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 8px;
+}
+#out .overview tr > * {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  white-space: normal;
+  padding: 0;
+}
+#out .overview td {
+  font-size: 1.12rem;
+}
+#out .dashColumns > div:nth-child(2):last-child {
+  grid-column: 1/-1;
+}
+#out .warn {
+  background: #fff1ce;
+  color: #553500;
+  padding: 12px;
+  border-radius: 12px;
+}
+#out .gridWrap:not(.overview) {
+  overflow: auto;
+  max-height: 68dvh;
+}
+#out thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #eef3f8;
+}
+#out h3 {
+  margin-top: 18px;
+}
+#out .gridWrap table {
+  width: 100%;
+}
+#out .gridWrap tbody tr:hover {
+  background: var(--wash);
+}
+html {
+  scroll-padding-block: 135px 90px;
+}
+@media (min-width: 1200px) {
+  #review {
+    display: grid;
+    grid-template-columns: minmax(215px, 0.65fr) 2fr;
+    gap: 14px;
+    align-items: start;
+  }
+  #review > .fields {
+    grid-column: 1/-1;
+  }
+  #sheetList button {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  #sheetList {
+    max-height: 70vh;
+  }
+  #spread {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 1199px) {
+  #confirmGrid {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+  #whole {
+    grid-column: 2;
+  }
+  #out .overview tbody {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  #saveBar small {
+    max-width: 150px;
+  }
+}
+@media (max-width: 899px) {
+  body {
+    padding-left: 0;
+  }
+  #rail {
+    position: static;
+    width: auto;
+    padding: 10px;
+    flex-flow: row wrap;
+  }
+  #rail h2,
+  #rail p {
+    display: none;
+  }
+  #rail .brand {
+    width: 100%;
+  }
+  #rail button {
+    width: auto;
+  }
+  #tabs {
+    display: contents;
+  }
+  #bar {
+    padding: 10px;
+    gap: 6px;
+    position: relative;
+  }
+  main {
+    max-width: 720px;
+  }
+  #confirmGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #whole {
+    grid-column: 1;
+  }
+  #queueList {
+    max-height: 145px;
+  }
+  #out .dashColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #out .overview tbody {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #out .overview tr:nth-child(n + 6) {
+    grid-column: span 2;
+  }
+  #out .overview td {
+    font-size: 1rem;
+  }
+  #out .gridWrap {
+    padding: 10px;
+  }
+}
+@media (pointer: coarse) {
+  body :is(button, input:not([type="checkbox"]), summary, select),
+  #out button.info {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  label:has(input[type="checkbox"]) {
+    min-height: 44px;
+  }
+}
+@media print {
+  body {
+    padding: 0;
+    background: white;
+  }
+  #bar,
+  #rail,
+  #skipNav,
+  #readBar,
+  #queueControls,
+  #shortcuts,
+  main button {
+    display: none !important;
+  }
+  main {
+    width: 100%;
+    padding: 0;
+  }
+  #out .gridWrap:not(.overview),
+  #sheetList,
+  #questions,
+  #queueList {
+    max-height: none;
+    overflow: visible;
+  }
+  #out table {
+    font-size: 9pt;
+  }
+}
+#rail button svg {
+  width: 19px;
+  flex: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+#out .overview tbody tr {
+  border-radius: 10px;
+  background: #f4f7fb;
+}
+#out .overview tbody {
+  gap: 12px;
+}
+#bar #examTitle,
+#setupSummary {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (min-width: 900px) and (max-width: 1199px) {
+  #bar {
+    padding: 10px;
+    gap: 6px;
+  }
+  #bar button {
+    font-size: 0.88rem;
+    padding: 9px;
+  }
+  #sheetList {
+    overflow: auto;
+  }
+  #sheetList button {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+#messages:has(#fixKey:not([hidden])) #error {
+  font-weight: 600;
+}
+#saveBar {
+  flex-wrap: wrap;
+}
+#setupScreen .step {
+  overflow-wrap: anywhere;
+}
+#rail button {
+  overflow-wrap: anywhere;
+}
+#setupScreen input,
+#setupScreen select,
+#setupScreen textarea {
+  max-width: 100%;
+}
+
+.shellStatus {
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+  grid-column: 1/-1;
+}
+@media print {
+  .shellStatus {
+    display: none;
+  }
+}
+
+#bottom,
+.optionalStep > h3 button,
+#showWhole {
+  display: none;
+}
+#fullSheet {
+  padding: 12px;
+  max-width: 96vw;
+  max-height: 96dvh;
+  border: none;
+  border-radius: 16px;
+}
+#fullSheet button {
+  position: sticky;
+  top: 0;
+}
+#lastSheet,
+#cameraWarning {
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+  max-height: 3em;
+  overflow: auto;
+  margin-bottom: 9px;
+}
+#cameraWarning {
+  color: #ffe49a;
+}
+#phoneMore svg,
+#tabs svg,
+#bottom svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  width: 20px;
+  pointer-events: none;
+}
+@media (max-width: 899px) {
+  :root {
+    --footer: calc(70px + env(safe-area-inset-bottom));
+  }
+  html {
+    scroll-padding: 20px 0 calc(var(--footer) + 86px);
+  }
+  body {
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) var(--footer)
+      env(safe-area-inset-left);
+  }
+  #rail {
+    display: none;
+  }
+  #bottom {
+    position: fixed;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    inset: auto 0 0;
+    background: white;
+    box-shadow: 0 -2px 12px #15274112;
+    border-top: 1px solid var(--rule);
+    padding: 4px env(safe-area-inset-right) calc(4px + env(safe-area-inset-bottom))
+      env(safe-area-inset-left);
+    z-index: 14;
+  }
+  #bottom button {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: 60px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    padding: 2px;
+    border: 0;
+  }
+  #bottom button[aria-current],
+  #bottom button.resultsActive {
+    background: var(--wash);
+    color: var(--teal);
+    box-shadow: inset 0 3px var(--teal);
+  }
+  #bottom button:disabled {
+    opacity: 0.62;
+  }
+  #badge:not(:empty) {
+    position: absolute;
+    top: 0;
+    left: 56%;
+    font-size: 0.72rem;
+    padding: 1px 5px;
+  }
+  body.typing #bottom,
+  body:has(dialog[open]) #bottom {
+    display: none;
+  }
+  #bar {
+    max-width: 720px;
+    width: 94%;
+    margin: 10px auto 0;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    gap: 8px;
+  }
+  #examInfo {
+    flex-basis: 100%;
+  }
+  #setupSummary {
+    -webkit-line-clamp: 1;
+  }
+  #saveBar {
+    display: contents;
+  }
+  #saveBar small {
+    order: 3;
+    max-width: none;
+    flex-basis: 100%;
+    font-size: 0.78rem;
+  }
+  #moreFiles {
+    margin-left: auto;
+  }
+  #exportMenu {
+    max-height: calc(100dvh - var(--footer) - 20px);
+    top: auto;
+    position: fixed;
+    bottom: calc(var(--footer) + 8px);
+    right: 2vw;
+    z-index: 15;
+  }
+  #bar:has(#moreFiles[open]) {
+    z-index: 16;
+  }
+  #phoneMore:not([hidden]),
+  #tabs:not([hidden]) {
+    display: grid;
+    gap: 9px;
+    margin: 12px 0;
+  }
+  #phoneMore button,
+  #tabs button,
+  #phoneMore label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    margin: 0;
+    padding: 14px;
+    background: white;
+    width: 100%;
+    color: var(--ink);
+  }
+  #tabs button:after,
+  .optionalStep > h3 button:after {
+    content: "›";
+    margin-left: auto;
+    font-size: 1.2rem;
+    color: var(--teal);
+  }
+  #setup {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .step {
+    padding: 14px;
+    margin: 6px 0;
+  }
+  #answerStep {
+    order: 1;
+  }
+  #listStep {
+    order: 2;
+  }
+  #examStep {
+    order: 3;
+  }
+  #stackBar {
+    order: 4;
+  }
+  .optionalStep > h3 {
+    display: block;
+    margin: 0;
+  }
+  .optionalStep > h3 span,
+  .optionalStep.collapsed > :not(h3, small) {
+    display: none;
+  }
+  .optionalStep > h3 button {
+    padding: 0;
+    border: 0;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    text-align: left;
+  }
+  .optionalStep > h3 button[aria-expanded="true"]:after {
+    content: "⌄";
+  }
+  #openGrading {
+    margin: 12px 0;
+    width: 100%;
+  }
+  #readBar {
+    bottom: var(--footer);
+    padding: 8px;
+  }
+  body.typing #readBar {
+    position: static;
+  }
+  #read {
+    width: 100%;
+  }
+  #queueList,
+  #shortcuts,
+  #whole {
+    display: none;
+  }
+  #showWhole {
+    display: block;
+    width: 100%;
+    margin-bottom: 12px;
+  }
+  #centerCard,
+  #review {
+    padding: 12px;
+  }
+  #cards .answerChoice {
+    min-height: 48px;
+    min-width: 46px;
+  }
+  #confirmNext {
+    width: 100%;
+    margin-top: 8px;
+  }
+  #cards img {
+    max-width: 100%;
+  }
+  #out .gridWrap:not(.overview) tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: white;
+    max-width: 35vw;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  #out .gridWrap:not(.overview) thead tr > :first-child {
+    z-index: 2;
+    background: #eef3f8;
+  }
+  #out .overview tr:nth-child(n + 6) {
+    flex-wrap: wrap;
+  }
+  #out .overview td {
+    overflow-wrap: anywhere;
+  }
+  #out .gridWrap:not(.overview) {
+    max-height: 62dvh;
+  }
+  #resultBack {
+    border: 0;
+    background: none;
+    color: var(--teal);
+    padding: 8px 0;
+  }
+  #resultBack:before {
+    content: "‹ ";
+  }
+  #setupScreen .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #setup input[type="file"] {
+    width: 100%;
+  }
+  #setup .line > * {
+    max-width: 100%;
+  }
+  #setup label,
+  #setup .hint {
+    overflow-wrap: anywhere;
+  }
+  #practiceNotice {
+    font-size: 0.92rem;
+  }
+}
+@media print {
+  #bottom,
+  #showWhole,
+  #resultBack {
+    display: none !important;
+  }
+  body {
+    padding: 0;
+  }
+}
+
+#answerStep > small {
+  display: none;
+}
+@media (max-width: 899px) {
+  #answerStep.collapsed > small {
+    display: block;
+  }
+  #setup > .hint {
+    order: 5;
+  }
+  #stackBar {
+    order: 5;
+  }
+  #openGrading {
+    margin-bottom: 90px;
+  }
+  #readBar {
+    box-shadow: 0 3px 10px #15274112;
+  }
+  #bottom button:disabled {
+    opacity: 1;
+  }
+  #bottom button:disabled svg {
+    stroke-dasharray: 3 3;
+  }
+  #bottom button:disabled {
+    background: #eef2f6;
+  }
+  #bottom button[aria-current] {
+    color: var(--teal);
+  }
+  #cards button,
+  #review button {
+    min-height: 44px;
+  }
+  #tabs button svg,
+  #phoneMore button svg {
+    flex: none;
+  }
+  #setup .step h3 {
+    line-height: 1.2;
+  }
+}
+
+#moreFiles:not([open]) #exportMenu {
+  display: none;
+}
+
+/* Keep each grid's layout independent when collapsing its parent. */
+.resultPanel,
+#review {
+  contain: layout;
+}
+:is(.resultPanel, #review)[inert] {
+  max-height: 0;
+  padding: 0;
+  overflow: clip;
+}
+@media print {
+  :is(.resultPanel, #review)[inert] {
+    display: none;
+  }
+}
+
 </style></head>
 <body>
-<header><div class="wrap">
+<a href="" id="skipNav">Skip to content</a>
+<nav id="rail" aria-label="Exam navigation">
 <div class="brand"><svg aria-hidden="true" viewBox="0 0 54 60" fill="none" stroke="currentColor" stroke-width="2.4">
 <rect x="4" y="3" width="46" height="54" rx="6"/><path d="M13 13h28M13 19h20" stroke="#c5d8ec"/>
 <circle cx="16" cy="30" r="3.5"/><circle cx="27" cy="30" r="3.5" fill="#86dfcf" stroke="#86dfcf"/><circle cx="38" cy="30" r="3.5"/>
 <circle cx="16" cy="43" r="3.5" fill="#86dfcf" stroke="#86dfcf"/><circle cx="27" cy="43" r="3.5"/><circle cx="38" cy="43" r="3.5"/></svg>
 <div><div class="dept">Queens College Physics</div><h1>Bubble Sheet Scanner</h1></div></div>
-<div class="privacy"><svg width="16" height="18" viewBox="0 0 16 18" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true"><rect x="2" y="7" width="12" height="9" rx="2"/><path d="M5 7V5a3 3 0 016 0v2"/></svg>Processed on this device</div>
-<button id="help" type="button" data-guide="start">Help</button>
-</div></header>
+
+<h2>This exam</h2>
+<button id="change" data-screen="Setup">Setup</button>
+<button id="goConfirm" data-screen="Confirm" disabled>Confirm <span id="badge"></span></button>
+<h2>Results</h2><div id="tabs"></div>
+<h2>More</h2><button id="compareOpen">Compare exams</button><button id="help" type="button" data-guide="start">Help</button>
+
+<button id="clear">Clear session</button>
+<p>Files stay on this computer.</p></nav>
+<header id="bar"><div id="examInfo"><strong id="examTitle">Bubble Sheet Scanner</strong><div id="setupSummary"></div></div>
+<button id="openGrading">Open saved grading</button><input id="gradingFile" type="file" hidden>
+<button id="hideNames" aria-pressed="false">Hide names</button><div class="line" id="saveBar" hidden><button id="saveGrading">Save grading</button><small>Contains the scans, names, IDs and scores. Store it like your gradebook.</small></div>
+
+<details id="moreFiles" hidden><summary>Export</summary><div id="exportMenu"><div class="line downloadHead"><h3>Downloads</h3><button type="button" class="guideLink" data-guide="files" aria-label="Help with downloads">Help</button></div>
+<p id="exportNote"></p><div id="downloads"><div class="actions">
+<button data-file="scores" class="primary" disabled>Results workbook</button>
+<button data-file="gradebook" disabled>Brightspace CSV</button><button data-file="attendance" disabled>Attendance XLSX</button>
+</div><div class="actions">
+<button data-file="report" disabled>Class report PDF</button><button data-file="annotated" disabled>Annotated PDF</button>
+<button data-file="slips" disabled>Student slips</button>
+<button data-file="copying" hidden disabled>Copying report PDF</button>
+
+<button data-file="seating" disabled hidden>Seating PDF</button>
+<label id="flipLabel" hidden><input type="checkbox" id="flip" style="display:inline;width:auto"> Seat 1 on the left</label>
+</div></div></div></details>
+</header>
+<nav id="bottom" aria-label="Scanner"><button data-screen="More" id="toMore">More</button></nav>
 <main>
+<section id="phoneMore" hidden><h2 id="moreTitle" tabindex="-1">More</h2></section>
+<button id="resultBack" hidden>Back to Results</button>
+<div id="messages"><p id="privacyMode" hidden>Names, IDs and seats hidden in the dashboard. Sheets, confirmation and files still show them.</p>
+<div id="saving" role="status" class="notice"></div><p id="storeWarning" class="warn" role="alert" hidden></p>
+<div id="error" role="alert"></div><button id="fixKey" hidden>Check key in Setup</button>
+<div id="reading" hidden><progress hidden id="progress" aria-label="Pages read"></progress><span role="status" class="hint" id="status">Choose a PDF or start the camera.</span></div>
 <p id="practiceNotice" role="status" class="warn" hidden><strong>Practice class</strong> · Made-up sheets. Match the missing ID, check the marks, then look for a key mistake in Overview. Use Clear session to return to your own files.</p>
-<section>
-<div class="line"><h2 id="setupTitle">Setup</h2><button id="openGrading">Open saved grading</button><input id="gradingFile" type="file" hidden><button id="compareOpen">Compare exams</button><button id="clear" class="push">Clear session</button><span id="setupSummary" class="hint"></span><button id="change" class="push" aria-controls="setup" hidden>Change</button></div>
 <p id="gradingStatus" role="status" tabindex="-1"></p>
 <div id="gradingWarning" class="warn" role="alert" hidden></div>
+</div>
+<section id="setupScreen">
+<div class="line"><h2 id="setupTitle" tabindex="-1">Setup</h2></div>
 <div id="recover" hidden><button id="resumeStack"></button> <button id="discardStack">Delete them</button></div>
-<p id="storeWarning" class="warn" role="alert" hidden></p>
 <fieldset id="setup" autocomplete="off">
 <button id="practice" type="button">Try a practice class</button>
-<div id="sourceBar" class="actions"><button id="fromPDF">PDF scans</button><button id="fromCamera">Camera</button></div>
+<div class="step" id="sheetsStep"><h3>Sheets</h3><small id="scanCount"></small><div id="sourceBar" class="actions"><button id="fromPDF">PDF scans</button><button id="fromCamera">Camera</button></div>
 <div id="cameraSetup" hidden>
 <p>Sheets stay on this phone until you save or clear them. This browser keeps a recovery copy for up to seven days. It never saves the class list. After saving, delete the copy here.</p>
 <div class="actions"><button id="startCamera" class="primary">Start camera</button><button id="takeKey">Capture the key</button><button data-guide="phone">Help with camera</button></div>
@@ -266,23 +1191,23 @@ body:has(#guide[open])>:not(#paperGuide),#guide[open]::backdrop{display:none!imp
 <p id="cameraMessage" role="status"></p>
 <div class="fields files">
 <div><label>Scanned sheets <small>One or more PDFs, one sheet per page</small><input type="file" id="scan" accept=".pdf" multiple></label><div id="scanFiles" aria-live="polite"></div></div>
-<label>Class list <small>Optional XLSX or CSV</small><input type="file" id="list" accept=".xlsx,.csv"></label>
+
 </div>
-<div class="fields">
+</div><div class="step" id="examStep"><h3>Exam</h3><small id="examCount"></small><div class="fields">
 <label>Form<select id="form"><option value="23">23 · 50 questions, A to E</option><option value="19">19 · 50 questions, A to D</option><option value="21">21 · 20 questions, A to E</option><option value="20">20 · 16 questions, A to E</option></select></label>
 <label>Questions<input type="number" id="nq" value="50" min="1" max="50"></label>
 <label>Points per question<input type="number" id="points" min="0" step="any" value="1"></label>
 </div>
 <div class="fields two">
 <label>Exam title<input id="title" value="Exam" maxlength="100" autocomplete="off" spellcheck="false"></label>
-<label>Brightspace grade item<input id="item" value="Exam" maxlength="100" autocomplete="off" spellcheck="false"></label>
-<label>Answer key<select id="mode"><option value="typed">Type the answers</option><option value="page">Use a page in the scan</option><option value="pdf">Separate key PDF</option><option value="file">Key file (XLSX or CSV)</option></select></label>
+<details id="gradeOptions"><summary>Brightspace</summary><label>Brightspace grade item<input id="item" value="Exam" maxlength="100" autocomplete="off" spellcheck="false"></label>
+</details></div></div><div class="step" id="answerStep"><h3>Answer key</h3><div class="fields two"><label>Answer key<select id="mode"><option value="typed">Type the answers</option><option value="page">Use a page in the scan</option><option value="pdf">Separate key PDF</option><option value="file">Key file (XLSX or CSV)</option></select></label>
 <label id="typedLabel">Answers<input id="key" autocomplete="off" spellcheck="false" placeholder="CADB[BD]A"><small>B for one, [BD] for all, (BD) for either, * for everyone.</small></label>
 <label id="keyFileLabel" hidden>Key file<input type="file" id="keyFile" accept=".xlsx,.csv"></label>
 <label id="keyPdfLabel" hidden>One-page key PDF<input type="file" id="keyPdf" accept=".pdf"></label>
 <label id="pageLabel" hidden>Key page in the scan <small>Counted across all files</small><input type="number" id="keyPage" value="1" min="1"></label>
 </div>
-<div class="line"><label>Exam versions <select id="versionCount"><option value="1">One</option><option value="2">A, B</option><option value="3">A, B, C</option><option value="4">A, B, C, D</option></select></label></div>
+<details id="versionsStep"><summary>Versions</summary><div class="line"><label>Exam versions <select id="versionCount"><option value="1">One</option><option value="2">A, B</option><option value="3">A, B, C</option><option value="4">A, B, C, D</option></select></label></div>
 <div id="versionSetup" hidden>
 <p>Enter Version A as usual. In each row, enter the matching answer for each other version. Leave mapped answers empty to calculate them.</p>
 <label><input type="checkbox" id="mapQuestions"> Questions are in a different order</label>
@@ -291,7 +1216,7 @@ body:has(#guide[open])>:not(#paperGuide),#guide[open]::backdrop{display:none!imp
 <label><input type="checkbox" id="lastVersion"> Use the unused last question row as a fallback</label>
 <div id="pdfVersions" class="versionFields"></div>
 </div>
-<p id="changedKey" role="status" class="notice"></p><div class="line keyBar"><strong id="keyStatus" aria-live="polite">Answer key</strong><button type="button" class="guideLink" data-guide="key" aria-label="Help with the answer key">Help</button><button id="editKey" aria-expanded="false" aria-controls="keyPanel">Edit key</button></div>
+</details><p id="changedKey" role="status" class="notice"></p><div class="line keyBar"><strong id="keyStatus" aria-live="polite">Answer key</strong><button type="button" class="guideLink" data-guide="key" aria-label="Help with the answer key">Help</button><button id="editKey" aria-expanded="false" aria-controls="keyPanel">Edit key</button></div>
 <p id="fileError" role="alert"></p><p id="keyWarning" role="status"></p>
 <div id="keyPanel" hidden><div id="parsed"></div>
 <div class="actions"><h3>Answer key</h3><button id="template">Blank template</button><button id="saveKey" disabled>Save key file</button><button id="saveCSV" disabled>Save question rows CSV</button><small>Use XLSX to keep all scoring settings.</small></div>
@@ -308,26 +1233,27 @@ body:has(#guide[open])>:not(#paperGuide),#guide[open]::backdrop{display:none!imp
 <div id="examples"></div>
 
 </div>
-<p class="hint">Keep all three corner squares visible. Check the annotated PDF before posting grades. Store results as securely as a roster.</p></fieldset>
-<div class="actions" id="readBar"><button id="read" class="primary">Read sheets</button><progress hidden id="progress" aria-label="Pages read"></progress><span role="status" class="hint" id="status">Select a PDF to begin.</span></div>
-<div id="error" role="alert"></div><div id="importNotes"></div><div id="failed"></div><button type="button" class="guideLink" data-guide="scan" aria-label="Help with unread pages">Help</button>
+</div><div class="step" id="listStep"><h3>Class list</h3><small id="listCount"></small><label>Class list <small>Optional XLSX or CSV</small><input type="file" id="list" accept=".xlsx,.csv"></label></div><p class="hint">Keep all three corner squares visible. Check the annotated PDF before posting grades. Store results as securely as a roster.</p></fieldset>
+<div class="actions" id="readBar"><button id="read" class="primary">Read sheets</button></div>
+<div id="importNotes"></div><div id="failed"></div><button type="button" class="guideLink" data-guide="scan" aria-label="Help with unread pages">Help</button>
 </section>
 <section id="confirmStep" hidden>
 <div class="line"><h2 id="confirmTitle" tabindex="-1">Confirm</h2><button type="button" class="guideLink" data-guide="confirm" aria-label="Help with confirmation">Help</button><span id="reviewStatus" role="status" class="hint"></span>
 <button class="push" id="reopen">Review</button>
 <div id="tools" class="push" hidden><button id="accept">Accept all suggestions</button></div></div>
-<div class="line" id="saveBar" hidden><button id="saveGrading">Save grading</button><small>Contains the scans, names, IDs and scores. Store it like your gradebook.</small></div>
-<p id="versionNote" role="status" class="warn"></p><div id="cards"></div>
+<p id="versionNote" role="status" class="warn"></p><div id="confirmGrid"><div id="queueList"></div><div id="centerCard"><div id="cards"></div>
 <div id="queueControls" class="actions"><button id="previous">Previous</button><button id="skipItem">Skip for now</button></div>
+<button id="seeResults" class="primary">See results</button>
+<p class="hint" id="shortcuts">Letters choose · Enter confirms · Arrows move</p></div>
+<button id="showWhole" hidden>Show the whole sheet</button>
+<div id="whole"><h3>The sheet</h3><div id="confirmPicture"></div></div></div>
 <details id="automatic" hidden><summary></summary><div id="autoList"></div></details>
 </section>
 <section id="results" hidden>
 <div class="line"><h2 tabindex="-1" id="resultTitle">Results</h2><label class="push switch"><input id="advanced" type="checkbox"> Advanced analysis</label>
-<button id="hideNames" aria-pressed="false">Hide names</button></div>
-<p id="privacyMode" hidden>Names, IDs and seats hidden in the dashboard. Sheets, confirmation and files still show them.</p>
+</div>
 <div id="versionResults" hidden><p>Different keys without a map. View statistics by version. Shared mistakes are compared within versions. Printed letters are compared across versions.</p><label>Show results for<select id="versionView"></select></label></div>
-<div role="tablist" aria-label="Results" id="tabs"></div>
-<div id="resultPanel" role="tabpanel">
+<div id="resultPanel" aria-labelledby="resultTitle">
 <div id="out"></div>
 <div id="review" hidden>
 <div class="fields two">
@@ -342,19 +1268,9 @@ body:has(#guide[open])>:not(#paperGuide),#guide[open]::backdrop{display:none!imp
 <div id="studentTopics" class="line" hidden></div>
 <div id="spread"><div><div id="picture"></div><button id="zoom" aria-pressed="false">Enlarge scan</button></div><div id="questions"></div></div>
 </div></div></div>
-<div class="line downloadHead"><button id="saveResults" hidden>Save grading</button><h3>Downloads</h3><button type="button" class="guideLink" data-guide="files" aria-label="Help with downloads">Help</button></div>
-<div class="actions" id="downloads">
-<button data-file="scores" class="primary" disabled>Results workbook</button>
-<button data-file="gradebook" disabled>Brightspace CSV</button>
-<details id="moreFiles"><summary>More files</summary><div class="actions">
-<button data-file="report" disabled>Class report PDF</button><button data-file="annotated" disabled>Annotated PDF</button>
-<button data-file="slips" disabled>Student slips</button>
-<button data-file="copying" hidden disabled>Copying report PDF</button>
-<button data-file="attendance" disabled>Attendance XLSX</button>
-<button data-file="seating" disabled hidden>Seating PDF</button>
-<label id="flipLabel" hidden><input type="checkbox" id="flip" style="display:inline;width:auto"> Seat 1 on the left</label>
-</div></details></div><div id="saving" role="status" class="notice"></div>
+
 </section>
+<dialog id="fullSheet" aria-label="The whole sheet"><button id="closeSheet">Back to Confirm</button><div id="fullPicture"></div></dialog>
 <dialog id="compareView" aria-labelledby="compareHeading">
 <div class="line"><h2 id="compareHeading">Compare exams</h2><button id="compareBack" class="push">Back to grading</button></div>
 <p>Choose 2 to 12 Results workbooks. Files stay in this window. Going back clears the comparison.</p>
@@ -387,7 +1303,7 @@ body:has(#guide[open])>:not(#paperGuide),#guide[open]::backdrop{display:none!imp
 <div id="camStage"><video id="live" playsinline muted></video>
 <div id="target"><i></i><i></i><i></i></div>
 <div id="captured" role="status" hidden></div></div>
-<div id="camBottom">
+<div id="camBottom"><div id="lastSheet" hidden></div><div id="cameraWarning" hidden></div>
 <div id="duplicates" hidden>Possible duplicate. Which sheet should count?<br>
 <button id="keepNew">Keep new</button><button id="keepOld">Keep old</button><button id="keepBoth">Keep both for review</button></div>
 <div id="camOptions" hidden><button id="lens">Switch camera</button><button id="torch" hidden>Light off</button><button id="mirror">Mirror preview</button><button id="quiet">Sound on</button><button id="privateCam">Hide names</button></div>
@@ -2111,6 +3027,7 @@ function storageWarning() {
   $("storeWarning").hidden = false;
   $("storeWarning").textContent =
     "Browser storage unavailable or full. Changes may be in memory only. Save now before leaving.";
+  showLastSheet(cameraRun);
 }
 function cameraDB() {
   return (database ??= new Promise((resolve, reject) => {
@@ -2200,9 +3117,11 @@ function restoreDecisions(job) {
   }
 }
 function stackUI() {
+  showLastSheet(cameraRun);
   $("stackBar").hidden = !stack.length;
   if (stack.length && !session)
     $("status").textContent = "Camera sheets ready. Add a key to grade here or send the PDF.";
+  setupStatus();
   $("stackCount").textContent = $("camCount").textContent = units(stack.length, "sheet");
   $("undoSheet").disabled = !stack.length;
   $("eraseStack").hidden = !savedStack;
@@ -2424,11 +3343,12 @@ function stopCamera(message) {
   run.resolve?.("old");
   $("live").srcObject = null;
   $("viewfinder").close();
+  showLastSheet(null);
   for (const el of document.querySelectorAll("#target i")) el.classList.remove("found");
   $("captured").textContent = "";
   $("captured").hidden = $("duplicates").hidden = true;
   $("cameraMessage").textContent = message || "";
-  $("startCamera").textContent = message && !run.key ? "Continue" : "Start camera";
+  $("startCamera").textContent = stack.length || (message && !run.key) ? "Continue scanning" : "Start camera";
 }
 function framePixels(video, width = video.videoWidth) {
   const c = canvas(width, Math.round((width * video.videoHeight) / video.videoWidth));
@@ -2471,6 +3391,7 @@ async function startCamera(key = false) {
   const run = (cameraRun = { key, n, number, form, frames: [], absent: 0, last: Date.now() });
   $("hint").textContent = "Opening camera…";
   cameraOptions(false);
+  showLastSheet(run);
   $("viewfinder").showModal();
   $("viewfinder").scrollTop = 0;
   $("privateCam").textContent = hideCamera ? "Show names" : "Hide names";
@@ -2673,6 +3594,7 @@ async function acceptCamera(run, im, readings) {
     s.problem || s.rows.some((row) => classify(row, false).status !== "settled")
       ? "Needs a check"
       : "Captured";
+  let maximum;
   const person = run.roster.find((r) => r.id === s.raw);
   try {
     const planNow = plan();
@@ -2683,11 +3605,13 @@ async function acceptCamera(run, im, readings) {
       assignVersion(job, s);
       s.items = s.rows.map((r, i) => interpret(r, s.layout.rules[i]));
       summarizeSheet(job, s);
+      maximum = job.maximum;
       result = s.open ? "Needs a check" : s.total + " / " + job.maximum;
     }
   } catch {
     if (rows.length) result = "Needs a check";
   }
+  rememberSheet(run,rec,person,s,maximum,result==="Needs a check");
   $("captured").textContent = [
     !hideCamera && person?.name,
     !hideCamera && s.raw,
@@ -2839,6 +3763,8 @@ function setupCamera() {
   $("privateCam").onclick = () => {
     $("captured").hidden = true;
     $("privateCam").textContent = (hideCamera = !hideCamera) ? "Show names" : "Hide names";
+    $("captured").textContent="";
+    showLastSheet(cameraRun);
   };
   $("undoSheet").onclick = undoCapture;
   for (const [id, value] of [
@@ -5338,7 +6264,7 @@ function selectSheet(job, s) {
   if (Object.keys(job.versions).length > 1) $("identity").append(versionCard(job, s, true));
   $("questions").append(...s.items.map((q, i) => questionRow(job, s, q, i)));
   $("questions").scrollTop = 0;
-  if (!job.reopened || job.dash.tab === "Sheets") showPicture(job);
+  if (currentScreen === "Sheets") showPicture(job);
 }
 function reviewSheets(job, requested = job.current) {
   $("review").hidden = false;
@@ -5897,9 +6823,7 @@ function pairPanel(job, details) {
   }
 }
 function selectTab(job, tab) {
-  job.dash.tab = tab;
-  dashboard(job);
-  $("tabs").querySelector("[aria-selected=true]").focus({ preventScroll: true });
+  if (session === job) showScreen(tab);
 }
 function tabs(job, r, state) {
   const names = ["Overview", "Questions", "Students", "Sheets"];
@@ -5908,33 +6832,10 @@ function tabs(job, r, state) {
     names.push("Similar answers");
   }
   if (!names.includes(state.tab)) state.tab = "Overview";
-  const root = $("tabs");
-  if (root.dataset.names !== names.join("|")) {
-    root.dataset.names = names.join("|");
-    root.replaceChildren(
-      ...names.map((name, i) => {
-        const b = button(name, () => selectTab(job, name));
-        b.id = "tab" + i;
-        b.setAttribute("role", "tab");
-        b.setAttribute("aria-controls", "resultPanel");
-        b.onkeydown = (e) => {
-          const k = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: names.length - 1 }[e.key];
-          if (k !== undefined) {
-            e.preventDefault();
-            selectTab(job, names[(k + names.length) % names.length]);
-          }
-        };
-        return b;
-      }),
-    );
-  }
-  for (const b of root.children) {
-    const active = b.textContent === state.tab;
-    b.setAttribute("aria-selected", String(active));
-    b.tabIndex = active ? 0 : -1;
-    if (active) $("resultPanel").setAttribute("aria-labelledby", b.id);
-  }
-  $("review").hidden = state.tab !== "Sheets";
+  syncShell();
+  const review = $("review");
+  review.inert = job.sheets.length >= 100 && state.tab !== "Sheets";
+  review.hidden = !review.inert && state.tab !== "Sheets";
   if (job.reopened && state.tab === "Sheets") showPicture(job);
   $("privacyMode").hidden = !state.hide;
   $("hideNames").setAttribute("aria-pressed", String(!!state.hide));
@@ -6053,11 +6954,19 @@ function overviewPage(job, root, open) {
       });
     }
   }
-  if (rows.length || actions.length)
-    root.append(
+  if (rows.length || actions.length) {
+    const worth=node("div");
+    cols.append(worth);
+    worth.append(
       node("h3", "Worth a look"),
       grid("worth", ["Item", "What to check", "Action"], [...rows, ...actions]),
     );
+  }
+  const hardest = [...r.items].filter(t=>numeric(t.p)).sort((a,b)=>a.p-b.p).slice(0,5);
+  if (hardest.length) root.append(node("h3","Hardest questions"),
+    grid("hardest",["Question",job.partial?"Average earned":"Correct","Top wrong answer"],hardest.map(t=>[
+      button("Q"+t.q,()=>open(t.q)),percent(t.p),t.top_wrong||"-"
+    ])));
   if (conflicts.length)
     root.append(
       node(
@@ -6212,15 +7121,28 @@ function studentsPage(job, root) {
     ),
   );
 }
-function dashboard(job) {
+function dashboard(job, navigating = false) {
+  // Invalidate cached views on every edit, sort or privacy change.
+  if (!navigating) job.views = new Map();
   const out = $("out"),
     state = (job.dash ??= { sort: {} }),
     r = job.result;
   state.advanced = $("advanced").checked;
   const focus = out.contains(document.activeElement) && document.activeElement.id;
-  const scroll = [...out.querySelectorAll(".gridWrap")].map((e) => [e.id, e.scrollLeft, e.scrollTop]);
+  const scroll = out.dataset.view === state.tab
+    ? [...out.querySelectorAll(".resultPanel:not([inert]) .gridWrap")].map((e) => [e.id, e.scrollLeft, e.scrollTop])
+    : job.gridPositions?.get(state.tab) || [];
+  out.dataset.view = state.tab;
   const root = document.createDocumentFragment();
   tabs(job, r, state);
+  const cached = job.views.get(state.tab);
+  if (cached) {
+    displayPanel(job, out, cached);
+    // A retained panel already has its own grid scroll offsets.
+    if (job.sheets.length < 100)
+      for (const [id, x, y] of scroll) $(id)?.scrollTo(x, y);
+    return;
+  }
   if (r?.caption && state.tab !== "Sheets") root.append(node("p", r.caption, "hint"));
   if (job.invalid) root.append(node("p", job.invalid, "warn"));
   else if (!job.included) root.append(node("p", "No sheets included."));
@@ -6241,11 +7163,17 @@ function dashboard(job) {
   function open(q) {
     state.open = q;
     state.action = null;
-    state.tab = "Questions";
-    dashboard(job);
+    if (currentScreen === "Questions") dashboard(job);
+    else {
+      job.views.get("Questions")?.remove();
+      job.views.delete("Questions");
+      selectTab(job, "Questions");
+    }
     $("questionDetail").focus();
     $("questionDetail").scrollIntoView({ block: "nearest" });
   }
+  if (job.pending && state.tab === "Overview")
+    root.lastChild.append(" ", button("Confirm now", () => showScreen("Confirm")));
   if (r)
     switch (state.tab) {
       case "Overview":
@@ -6270,7 +7198,10 @@ function dashboard(job) {
         pairPanel(job, root);
         break;
     }
-  out.replaceChildren(root);
+  const panel = node("div", undefined, "resultPanel");
+  panel.append(root);
+  job.views.set(state.tab, panel);
+  displayPanel(job, out, panel);
   for (const [id, x, y] of scroll) $(id)?.scrollTo(x, y);
   if (focus) $(focus)?.focus({ preventScroll: true });
 }
@@ -7505,18 +8436,11 @@ function foldKey(open) {
   $("editKey").setAttribute("aria-expanded", String(open));
   $("editKey").textContent = open ? "Close key" : "Edit key";
 }
-function foldSetup(closed) {
-  $("setup").hidden = $("readBar").hidden = closed;
-  $("setupTitle").textContent = closed ? session.title : "Setup";
-  $("change").textContent = closed ? "Change" : "Done";
-  $("change").setAttribute("aria-expanded", String(!closed));
-  $("setupSummary").hidden = !closed;
-}
 function units(n, word) {
   return n + " " + word + (n === 1 ? "" : "s");
 }
 function stepSummary(job) {
-  $("results").hidden = $("confirmStep").hidden = $("change").hidden = false;
+
   $("setupSummary").textContent = [
     units(job.inputs.scan.length, "scan"),
     units(job.sheets.length, "sheet"),
@@ -7526,25 +8450,24 @@ function stepSummary(job) {
     "key loaded",
   ].join(" · ");
   if (job.invalid || $("keyWarning").textContent || $("fileError").textContent) {
-    foldSetup(false);
+
     foldKey(true);
   }
-  $("change").disabled = !!job.invalid;
+
 }
 function resetSteps() {
-  $("results").hidden = $("confirmStep").hidden = $("change").hidden = true;
-  $("change").disabled = false;
+  resetScreens();
+  $("versionsStep").open = $("gradeOptions").open = false;
   $("advanced").checked = $("automatic").open = $("moreFiles").open = false;
   $("autoList").replaceChildren();
-  $("tabs").replaceChildren();
-  delete $("tabs").dataset.names;
+
   $("setupSummary").textContent = "";
-  foldSetup(false);
+
   $("automatic").ontoggle = null;
   if ($("explain").open) $("explain").close();
 }
 function initSteps() {
-  $("change").onclick = () => foldSetup(!$("setup").hidden);
+
   $("editKey").onclick = () => foldKey($("keyPanel").hidden);
   $("advanced").onchange = () => dashboard(session);
   $("key").onchange = () => {
@@ -7793,7 +8716,7 @@ function confirmStep(job, focus = false) {
       const card = entry.version ? versionCard(job, s) : q ? answerCard(job, s, q, i) : idCard(job, s);
       if (!q)
         card.onkeydown = (e) => {
-          if (e.key === "Enter" && e.target.tagName === "INPUT") {
+          if (!e.repeat && e.key === "Enter" && e.target.tagName === "INPUT") {
             e.preventDefault();
             card.querySelector("button").click();
           }
@@ -7815,7 +8738,8 @@ function confirmStep(job, focus = false) {
           : " · Student ID");
     cards.querySelector(".card").refresh();
   }
-  if (focus) focusQueue();
+  syncQueue(job,entry);
+  if (focus && currentScreen === "Confirm") focusQueue();
 }
 
 // Keep these plain-language definitions identical in the page and both exports.
@@ -8053,14 +8977,15 @@ function reset() {
   $("versionView").onchange = null;
   $("versionResults").hidden = true;
   versionSetup();
-  resetSteps();
+
   $("results").inert = $("confirmStep").inert = false;
   session = null;
+  resetSteps();
   old?.pdf?.destroy().catch(() => {});
   for (const id of ["cards", "out", "failed", "importNotes", "error", "saving", "parsed"])
     $(id).replaceChildren();
   listScans();
-  $("status").textContent = $("scan").files.length ? "Ready to read." : "Select a PDF to begin.";
+  $("status").textContent = $("scan").files.length ? "Ready to read." : "Choose a PDF or start the camera.";
   $("out").textContent = "Finish reviewing the sheets to see results.";
   $("reviewStatus").textContent = "Unclear answers and IDs will appear here.";
   $("progress").hidden = $("tools").hidden = $("flipLabel").hidden = true;
@@ -8363,13 +9288,11 @@ async function read() {
     job.ready = true;
     job.applied = structuredClone(gradingKey());
     drawCards(job);
-    foldSetup(true);
+
     update(job);
     job.saved = snapshot(job);
     job.savedWork = workStamp(job);
-    if (job.invalid) $("keyStatus").scrollIntoView();
-    else if (job.pending) focusQueue();
-    else $("resultTitle").focus();
+    showScreen(job.pending ? "Confirm" : "Overview");
   } catch (e) {
     if (job === session) {
       $("error").textContent = e.message;
@@ -8491,7 +9414,7 @@ function update(job) {
   const pending = unresolved(job),
     active = job.sheets.filter((s) => !s.skip);
   stepSummary(job);
-  $("saveBar").hidden = $("saveResults").hidden = !!job.practice;
+  $("saveBar").hidden = !!job.practice;
   confirmStep(job);
   autoTable(job);
   job.pending = pending.length;
@@ -8563,7 +9486,7 @@ initSteps();
 
 // Format 1. Store original files and measurements separately from the check
 // values. Only the measurements and the instructor's decisions drive grading.
-const gradingBuild = "627d5369ab31d265";
+const gradingBuild = "fe937ecd20c317d3";
 const gradingErrors = {
   wrong: "This is not a saved grading file.",
   broken: "The saved grading file is damaged or cut off.",
@@ -8674,7 +9597,8 @@ function gradingState(job) {
       version: $("versionView").value,
       current: job.current?.page,
       topics: $("addTopics").getAttribute("aria-expanded") === "true",
-      setup: !$("setup").hidden,
+      setup: currentScreen === "Setup",
+      screen: currentScreen === "Confirm" && !job.pending ? job.dash.tab : currentScreen,
       editor: !$("keyPanel").hidden,
       focus: entry && [entry.s.page, entry.version ? -2 : entry.s.items.indexOf(entry.q)],
     },
@@ -8704,7 +9628,11 @@ function gradingLock(task) {
     "results",
     "readBar",
     "compareOpen",
+    "tabs",
+    "goConfirm",
     "change",
+    "hideNames",
+    "moreFiles",
     "recover",
     "openGrading",
   ])
@@ -8715,7 +9643,7 @@ function resetGrading() {
   $("gradingFile").value = "";
   $("gradingStatus").textContent = "";
   $("gradingWarning").replaceChildren();
-  $("gradingWarning").hidden = $("saveBar").hidden = $("saveResults").hidden = true;
+  $("gradingWarning").hidden = $("saveBar").hidden = true;
 }
 async function saveGrading() {
   const job = session;
@@ -9256,7 +10184,7 @@ function restoreGrading(s, files, pdf, rules) {
   }
   job.current = job.sheets.find((p) => p.page === v.current);
   job.rebuild = true;
-  foldSetup(!v.setup);
+
   foldKey(v.editor);
   $("error").textContent = job.invalid;
   $("status").textContent = units(s.failed.length, "unread page");
@@ -9279,7 +10207,8 @@ function restoreGrading(s, files, pdf, rules) {
     ", " +
     units(job.pending, "decision") +
     " left.";
-  $("gradingStatus").focus();
+  showScreen(v.screen === "Setup" ? "Setup" : job.pending && (v.screen === "Confirm" || !v.screen) ? "Confirm" : v.tab, false);
+  recordScreen(true);
 }
 async function openGrading(file) {
   if (!file || gradingTask || $("setup").disabled || $("keyRows").inert) return;
@@ -9329,7 +10258,7 @@ async function openGrading(file) {
     if (pdf) await pdf.destroy().catch(() => {});
   }
 }
-$("saveGrading").onclick = $("saveResults").onclick = saveGrading;
+$("saveGrading").onclick = saveGrading;
 $("openGrading").onclick = () => {
   if (!gradingTask) $("gradingFile").click();
 };
@@ -10716,11 +11645,11 @@ $("practice").onclick = async () => {
     start: {
       title: "Grade an exam in five steps",
       steps: [
-        "Scan one sheet per page. Use one form number for the whole class.",
+        "Use one form and one sheet per page. On a phone, choose Scan and tap a row to open it.",
         "Load the PDFs under `Scanned sheets`. Add a `Class list` if you have one. Set `Form`, `Questions` and `Points per question`.",
         "Choose an `Answer key` method. For a typed key, enter the letters in order. Check the key, then choose `Read sheets`.",
         "Check for unread pages. In `Confirm`, compare each ID or mark with the scan and decide what to count.",
-        "Open `More files` and check the `Annotated PDF`. Download the `Results workbook` and any other files you need before you choose `Clear session`.",
+        "In Results, open `Export` and check the `Annotated PDF`. Download the `Results workbook` and any other files you need before you choose `Clear session`.",
       ],
     },
     scan: {
@@ -10743,7 +11672,7 @@ $("practice").onclick = async () => {
     key: {
       title: "The answer key",
       steps: [
-        "Set `Questions`. Under `Answer key`, choose `Type the answers` and enter one answer per question in `Answers`.",
+        "In Exam, set `Questions`. Under `Answer key`, choose `Type the answers` and enter one answer per question in `Answers`.",
         "For example, B[BD](BD)* covers four questions. B requires B alone. [BD] requires both B and D only. (BD) accepts either B or D alone. * gives everyone full credit, even for a blank. These examples use default scoring.",
         "For a file instead, open `Edit key` and get a `Blank template`. Enter B, BD, B/D or * in the `Answer` column. Choose `Key file (XLSX or CSV)` and load your file.",
         "Topics are optional. Choose Add topics in the key editor or load a key file with a Topic column.",
@@ -10791,7 +11720,7 @@ $("practice").onclick = async () => {
       steps: [
         "Open a question in `Questions`. Under `Try a change`, select an option such as `Give everyone credit`. Compare the scores before and after. Choose `Apply to key` to keep the change.",
         "Choose Add to list to try several changes together. Apply all updates the key once. Undo restores it.",
-        "To correct a letter directly, choose `Change` to reopen setup, then `Edit key`. Update the question. Use * to give everyone credit.",
+        "To correct a letter directly, open the exam setup (Scan on a phone), then choose `Edit key`. Update the question. Use * to give everyone credit.",
         "The scanner scores the sheets again as you edit. Check for new decisions and download fresh files. Earlier downloads stay unchanged.",
       ],
     },
@@ -10800,7 +11729,7 @@ $("practice").onclick = async () => {
       steps: [
         "After reading, choose Save grading in Confirm or Results. You can pause with decisions left, a partly entered ID or a key error. This option is unavailable in the practice class.",
         "Keep the dated .grading file like your gradebook. It contains scans, names, IDs and scores. It has no password. Check that you have the file before clearing or leaving.",
-        "On this device or another, choose Open saved grading at the top. Select the file. The page uses the saved readings and calculates scores again. Check any differences listed before using the results.",
+        "On this device or another, choose Open saved grading on the screen where you add sheets. Select the file. The page uses the saved readings and calculates scores again. Check any differences listed before using the results.",
         "Finish the decisions or edit the key, then save a new file. Earlier copies stay unchanged. A completed file also works in Compare exams.",
       ],
     },
@@ -10809,7 +11738,7 @@ $("practice").onclick = async () => {
       paragraphs: [
         "Save grading can keep unfinished work. Finish confirmation before downloading results. Keep identified files with authorized grading staff.",
         "`Results workbook` includes names when available, scores, answers and analysis. `Brightspace CSV` is the file intended for grade import. It uses IDs instead of names. Its points column carries the `Brightspace grade item` name followed by Points Grade. Import is untested.",
-        "Open `More files` for these reports.",
+        "In Results, open `Export` for these reports.",
         "`Class report PDF` summarizes the class without student names. Review it before sharing, especially for a small class.",
         "`Annotated PDF` shows marked scans. It can show names and IDs. Share only an individual’s own page with that student.",
         "`Attendance XLSX` lists attendance and available names. With recognized seats, `Seating PDF` maps seats and can show names.",
@@ -10820,7 +11749,7 @@ $("practice").onclick = async () => {
       title: "Privacy",
       steps: [
         "Work on a trusted computer. The scanner processes files here. PDF scans stay in memory unless you save a file. Camera sheets, key and decisions stay in this browser for recovery for up to seven days. Camera recovery omits the class list. Saved grading includes the parsed class list. Save and clear before leaving.",
-        "Choose `Hide names` before showing the dashboard. It hides names, IDs and seats there. It does not hide them in `Sheets`, confirmation or downloaded files.",
+        "On a phone, open More. Choose `Hide names` before showing the dashboard. It hides names, IDs and seats there. It does not hide them in `Sheets`, confirmation or downloaded files.",
         "Slips and the ZIP contain names and IDs. Give a slip only to its own student.",
         "Choose `Clear session` before leaving. It does not erase original files or downloads. Protect those like a roster. The copying report can include names and IDs. Choose Page numbers only to leave out names, IDs and seats.",
       ],
@@ -10838,6 +11767,7 @@ $("practice").onclick = async () => {
     phone: {
       title: "Scan with a phone",
       steps: [
+        "Finish and send a stack where you started it, in Safari or from the Home Screen icon.",
         "Set the form and question count. Choose Camera. Lay one sheet flat on a plain surface that is not black. A black surface hides the corner squares. Hold the phone level above it. Put light to the side so your shadow falls away.",
         "Choose Start camera. Fit the three squares in the outline and hold still. Change sheets after the flash. The round button captures by hand. Options holds the light, sound and preview settings. For live scores, type or load the key first, or choose Capture the key.",
         "Choose Finish and Send sheets to a computer. Open that PDF under Scanned sheets on the computer. Load your key and class list there. Or choose Read sheets on the phone, then Save grading to keep decisions too. Opening a grading does not replace camera recovery.",
@@ -10849,13 +11779,13 @@ $("practice").onclick = async () => {
       steps: [
         "Open Similar answers in Advanced. This is a reason to look, not proof. A short exam may miss many cases.",
         "Compare sheets. Look at shared wrong answers, or matching printed letters across versions. Shared study, a common misconception or one popular wrong answer can explain a match.",
-        "Compare the paper sheets and written work. Follow the college's own procedure. Add a pair if needed. Choose Copying report PDF under More files.",
+        "Compare the paper sheets and written work. Follow the college's own procedure. Add a pair if needed. Choose Copying report PDF under Export.",
       ],
     },
     slips: {
       title: "Student results slips",
       steps: [
-        "Finish Confirm, then choose Student slips in More files. Choose a PDF for printing or a ZIP with one PDF per student.",
+        "Finish Confirm, then choose Student slips in Export. Choose a PDF for printing or a ZIP with one PDF per student.",
         "The key and class average start off. Showing the key can reveal answers to later classes. Adding the marked scan uses a separate page.",
         "Scores by topic follow the question map. Questions worth zero are left out. Topic points include penalties before the exam score is raised to zero.",
         "Check names and IDs before handing out slips. Give each student only their own slip. Keep the class PDF and ZIP private.",
@@ -10864,7 +11794,7 @@ $("practice").onclick = async () => {
     compare: {
       title: "Compare exams",
       steps: [
-        "Choose Compare exams at the top of the page. Load two to twelve Results workbooks or completed saved gradings. Set dates or move undated exams into order. Back to grading clears the comparison.",
+        "Open More and choose Compare exams. Load two to twelve Results workbooks or completed saved gradings. Set dates or move undated exams into order. Back to grading clears the comparison.",
         "Check IDs before comparing students. Standing is the gap from that exam's average. Exams differ in difficulty. A plain average across exams is not a course grade.",
         "Join topic spellings for this view only. Compare groups only on the same exam. Advanced analysis shows question results when their order is known.",
         "Hide names before projecting. The comparison workbook contains names and IDs. The class trends PDF uses exam numbers and topic labels. Keep labels free of personal details.",
@@ -10962,7 +11892,7 @@ $("practice").onclick = async () => {
       const previous = document.activeElement === document.body ? opener : document.activeElement;
       const y = scrollY;
       filter(opener.dataset.guide);
-      $("paperGuide").replaceChildren(node("h1", "Scanner guide"), ...pages);
+      $("paperGuide").replaceChildren(node("h2", "Scanner guide"), ...pages);
       dialog.showModal();
       menu.querySelector("[aria-current]").scrollIntoView({ block: "nearest" });
       dialog.onclose = () => {
@@ -10982,5 +11912,523 @@ $("practice").onclick = async () => {
   $("printGuide").onclick = () => window.print();
 })();
 
+// Navigation owns only screen names. Never put a title, a scan or an ID in history.
+const resultScreens = ["Overview", "Questions", "Students", "Sheets", "Topics", "Similar answers"];
+let screenButtons = [];
+let currentScreen = "Setup",
+  epoch = 0,
+  used = false,
+  backEnabled = true;
+const positions = new Map();
+function recordScreen(replace = false, dialog = "") {
+  if (!backEnabled) return;
+  try {
+    history[replace ? "replaceState" : "pushState"]({ epoch, view: currentScreen, dialog }, "");
+  } catch {
+    backEnabled = false;
+  }
+}
+function resetScreens() {
+  positions.clear();
+  epoch++;
+  currentScreen = "Setup";
+  $("queueList").replaceChildren();
+  $("confirmPicture").replaceChildren();
+  $("privacyMode").hidden = true;
+
+  showScreen("Setup", false, false);
+  recordScreen(true);
+}
+function screenHeading() {
+  return $(
+    currentScreen === "More"
+      ? "moreTitle"
+      : currentScreen === "Setup"
+        ? "setupTitle"
+        : currentScreen === "Confirm"
+          ? "confirmTitle"
+          : "resultTitle",
+  );
+}
+// Keep large tables laid out between visits. Edits start a new cache, so
+// the first panel replaces every old one, including any hidden names.
+function displayPanel(job, out, panel) {
+  if (job.sheets.length < 100 || job.views.size === 1) {
+    out.replaceChildren(panel);
+    return;
+  }
+  for (const child of out.children) child.inert = child !== panel;
+  if (!panel.isConnected) out.append(panel);
+}
+function showScreen(name, push = true, focus = true) {
+  const j = session?.ready ? session : null;
+  if (name !== "More" && (!j || !["Setup", "Confirm", ...resultScreens].includes(name)))
+    name = "Setup";
+  used ||= !!j;
+  if (name !== currentScreen) positions.set(currentScreen, scrollY);
+  const old = currentScreen;
+  if (j?.views?.has(old) && old !== name) {
+    j.gridPositions ??= new Map();
+    j.gridPositions.set(
+      old,
+      [...j.views.get(old).querySelectorAll(".gridWrap")].map((e) => [e.id, e.scrollLeft, e.scrollTop]),
+    );
+  }
+  currentScreen = name;
+  $("moreFiles").open = false;
+  $("phoneMore").hidden = name !== "More";
+  $("setupScreen").hidden = name !== "Setup";
+  $("confirmStep").hidden = name !== "Confirm";
+  $("results").hidden = !resultScreens.includes(name);
+  const changingResult = !$("results").hidden && j.dash.tab !== name;
+  if (changingResult) {
+    j.dash.tab = name;
+    dashboard(j, true);
+  }
+  if (name === "Confirm")
+    syncQueue(
+      j,
+      j.queue.find((e) => e.key === j.queueChoice),
+    );
+  if (name === "Sheets") showPicture(j);
+  if (!changingResult) syncShell();
+  if (push && old !== currentScreen) recordScreen();
+  if (focus) {
+    screenHeading().focus({ preventScroll: true });
+    scrollTo(0, positions.get(currentScreen) || 0);
+  }
+}
+function setupStatus() {
+  $("scanCount").textContent = stack.length
+    ? units(stack.length, "sheet")
+    : session?.ready
+      ? units(session.pdf.numPages, "sheet") + " in " + units(session.files.length, "file")
+      : units($("scan").files.length, "PDF");
+  $("examCount").textContent =
+    "Form " + $("form").value + " · " + units(+$("nq").value, "question");
+  $("listCount").textContent = session?.roster?.length
+    ? units(session.roster.length, "student")
+    : $("list").files.length
+      ? "Selected"
+      : "Optional";
+  if (+$("versionCount").value > 1) $("versionsStep").open = true;
+  if ($("item").value !== "Exam") $("gradeOptions").open = true;
+  $("examTitle").textContent = $("title").value.trim() || "Exam";
+}
+function syncShell() {
+  const j = session?.ready ? session : null;
+  setupStatus();
+  $("reading").hidden = !!j && currentScreen !== "Setup";
+  $("goConfirm").disabled = !j;
+  $("fixKey").hidden = !j?.invalid;
+  $("hideNames").hidden = $("moreFiles").hidden = !j;
+  $("badge").textContent = j?.pending || "";
+  $("goConfirm").setAttribute("aria-label", j ? j.pending + " to confirm" : "Confirm");
+  $("seeResults").hidden = !j || !!j.pending;
+  if (!$("results").hidden) currentScreen = j.dash.tab;
+  $("resultTitle").textContent = j?.dash.tab || "Overview";
+  for (const b of screenButtons) {
+    if (b.dataset.screen === currentScreen) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  }
+  for (const b of $("tabs").children) {
+    b.disabled = !j;
+    b.hidden =
+      b.dataset.screen === "Topics"
+        ? !(j?.dash.advanced && j.result?.topics.length)
+        : b.dataset.screen === "Similar answers" && !j?.dash.advanced;
+  }
+  mobileState(j);
+  const note = $("exportNote");
+  note.replaceChildren();
+  if (j?.invalid)
+    note.append(
+      "Fix the answer key first. ",
+      button("Setup", () => showScreen("Setup")),
+    );
+  else if (j?.pending)
+    note.append(
+      "Finish open decisions before exporting. ",
+      button("Confirm now", () => showScreen("Confirm")),
+    );
+  else if (j && !j.result) note.textContent = "No graded sheets.";
+}
+function syncQueue(job, entry) {
+  const list = $("queueList");
+  list.replaceChildren();
+  $("whole").hidden = $("shortcuts").hidden = !entry;
+  $("showWhole").hidden = !entry;
+  if (currentScreen !== "Confirm" || !entry) {
+    $("confirmPicture").replaceChildren();
+    return;
+  }
+  list.append(
+    node(
+      "strong",
+      job.queue.filter((x) => x.pending).length +
+        " left · " +
+        job.queue.filter((x) => !x.pending).length +
+        " done",
+    ),
+  );
+  for (const item of job.queue) {
+    const label =
+      "Page " +
+      item.s.page +
+      " · " +
+      (item.q ? "Q" + (item.s.items.indexOf(item.q) + 1) : item.version ? "Version" : "ID");
+    const b = button(label, () => {
+      if (job.queueChoice !== item.key) job.history.push(job.queueChoice);
+      job.queueChoice = item.key;
+      job.reviewing = true;
+      confirmStep(job, true);
+    });
+    b.append(node("small", item.pending ? "To confirm" : "Confirmed"));
+    if (item === entry) b.setAttribute("aria-current", "step");
+    list.append(b);
+  }
+  drawConfirmSheet(job);
+}
+async function drawConfirmSheet(job) {
+  const e = job.queue.find((x) => x.key === job.queueChoice),
+    box = $("confirmPicture");
+  if (!e || !box.getClientRects().length) return;
+  const s = e.s,
+    i = e.q ? s.items.indexOf(e.q) : -1;
+  if (job.previewKey === e.key && box.childElementCount) return;
+  job.previewKey = e.key;
+  box.textContent = "Loading sheet…";
+  let c;
+  try {
+    c = await render(job.pdf, s.page, 150, s.flip);
+    if (job !== session || job.queueChoice !== e.key) return;
+    const pts = (e.version ? job.form.section : i < 0 ? job.form.ids.flat() : job.form.rows[i]).map(
+      (x) => at(s.m, x),
+    );
+    const xs = pts.map((p) => p[0]),
+      ys = pts.map((p) => p[1]),
+      ctx = c.getContext("2d");
+    ctx.strokeStyle = "#ae5900";
+    ctx.lineWidth = 5;
+    ctx.fillStyle = "#f2b84b44";
+    const rect = [
+      Math.min(...xs) - 30,
+      Math.min(...ys) - 20,
+      Math.max(...xs) - Math.min(...xs) + 60,
+      Math.max(...ys) - Math.min(...ys) + 40,
+    ];
+    ctx.fillRect(...rect);
+    ctx.strokeRect(...rect);
+    box.replaceChildren(
+      picture(
+        c,
+        0,
+        0,
+        c.width,
+        c.height,
+        620,
+        "Sheet " + s.page + " with the selected area marked",
+      ),
+    );
+  } catch {
+    if (job === session && job.queueChoice === e.key)
+      box.textContent = "Could not show this sheet.";
+  } finally {
+    if (c) release(c);
+  }
+}
+function confirmKeys(e) {
+  if (
+    currentScreen !== "Confirm" ||
+    e.altKey ||
+    e.metaKey ||
+    e.ctrlKey ||
+    e.defaultPrevented ||
+    document.querySelector("dialog[open]") ||
+    e.target.closest("input,select,textarea,summary,[contenteditable],header,nav")
+  )
+    return;
+  const k = e.key.toUpperCase();
+  if (!["ARROWLEFT", "ARROWRIGHT", "ENTER"].includes(k) && !/^[A-E]$/.test(k)) return;
+  if (
+    k === "ENTER" &&
+    e.target.closest("button") &&
+    !e.target.closest(".answerChoice,#confirmNext")
+  )
+    return;
+  e.preventDefault();
+  if (e.repeat) return;
+  if (k === "ARROWLEFT") $("previous").click();
+  else if (k === "ARROWRIGHT") $("skipItem").click();
+  else if (k === "ENTER") $("confirmNext")?.click();
+  else
+    $("cards")
+      .querySelector('[data-pick="' + k + '"]')
+      ?.click();
+}
+// Keep status visible even while a modal screen makes the page inert.
+function dialogStatus() {
+  for (const id of ["guide", "compareView"]) {
+    const d = $(id),
+      note = node("p", undefined, "shellStatus");
+    d.prepend(note);
+    const update = () => {
+      if (!d.open) {
+        note.replaceChildren();
+        return;
+      }
+      const messages = [...$("messages").children].filter(
+        (e) => !e.hidden && e.textContent.trim() && e.id !== "privacyMode",
+      );
+      note.textContent = [
+        session?.ready ? session.pending + " to confirm" : "",
+        ...messages.map((e) => e.textContent),
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      note.hidden = !note.textContent;
+    };
+    const observer = new MutationObserver(update);
+    observer.observe($("messages"), {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributes: true,
+    });
+    observer.observe(d, { attributes: true, attributeFilter: ["open"] });
+  }
+}
+function initShell() {
+  dialogStatus();
+  for (const [i, name] of resultScreens.entries()) {
+    const b = button(name);
+    b.dataset.screen = name;
+    b.id = "tab" + i;
+    $("tabs").append(b);
+  }
+  screenButtons = document.querySelectorAll("[data-screen]");
+  for (const b of screenButtons)
+    b.onclick = () => showScreen(b.dataset.screen);
+  $("seeResults").onclick = () => showScreen("Overview");
+  $("skipNav").onclick = (e) => {
+    e.preventDefault();
+    screenHeading().focus();
+  };
+  const icons = [
+    "M3 6h18M3 18h18M8 3v6M16 15v6",
+    "M3 12l6 6L21 5",
+    "M4 20V9M12 20V4M20 20v-7",
+    "M4 5h2m4 0h10M4 12h2m4 0h10M4 19h2m4 0h10",
+    "M8 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21a8 7 0 0 1 16 0",
+    "M5 2h14v20H5zM9 8h6M9 12h6M9 16h6",
+    "M3 5h7l2 3h9v12H3z",
+    "M3 6h11v12H3zM10 3h11v12H10z",
+    "M4 5h6v14H4zM14 10h6v9h-6z",
+    "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9 9a3 3 0 1 1 4 3l-1 2M12 17h.01",
+    "M4 6h16M6 6l1 15h10l1-15M9 6V3h6v3",
+  ];
+  icons.push("M4 12h2m5 0h2m5 0h2");
+  document.querySelectorAll("#rail button,#toMore").forEach((b, i) => {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const path = document.createElementNS(svg.namespaceURI, "path");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    path.setAttribute("d", icons[i]);
+    svg.append(path);
+    b.prepend(svg);
+  });
+  initPhone();
+  $("fixKey").onclick = () => showScreen("Setup");
+  $("setup").addEventListener("input", setupStatus);
+  document.addEventListener("keydown", confirmKeys);
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#moreFiles,dialog") || e.target.dataset.file)
+      $("moreFiles").open = false;
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && $("moreFiles").open && !e.target.closest("dialog")) {
+      $("moreFiles").open = false;
+      $("moreFiles").querySelector("summary").focus();
+    }
+  });
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  // Watch native dialogs too, including the camera, guide and export options.
+  for (const d of document.querySelectorAll("dialog")) {
+    new MutationObserver(() => {
+      if (d.open && history.state?.dialog !== d.id) recordScreen(false, d.id);
+      else if (!d.open && backEnabled && history.state?.dialog === d.id) {
+        // Export may open a progress dialog immediately. An asynchronous
+        // Back from the options form would cancel the new dialog.
+        if (
+          ["guide", "compareView", "viewfinder", "fullSheet", "explain", "pairDialog"].includes(
+            d.id,
+          )
+        )
+          history.back();
+        else recordScreen(true);
+      }
+    }).observe(d, { attributes: true, attributeFilter: ["open"] });
+  }
+  window.addEventListener("popstate", (e) => {
+    const d = document.querySelector("dialog[open]");
+    if (!d && !e.state?.dialog && e.state?.epoch === epoch && e.state.view === currentScreen)
+      return;
+    if (d) {
+      if (d.dispatchEvent(new Event("cancel", { cancelable: true })) && d.open) d.close();
+      if (d.open) recordScreen(false, d.id);
+      return;
+    }
+    if (e.state?.epoch !== epoch) {
+      // Nothing was loaded yet: let Back leave the page.
+      if (!used && !session && !stack.length && !$("scan").files.length) history.back();
+      else recordScreen();
+      return;
+    }
+    if (e.state.dialog === "guide" || e.state.dialog === "compareView") {
+      $(e.state.dialog === "guide" ? "help" : "compareOpen").click();
+      return;
+    }
+    showScreen(e.state.view, false);
+  });
+  recordScreen(true);
+  recordScreen();
+  resetScreens();
+}
+
+// Move the actual controls, including file inputs, rather than mirroring their state.
+const phone = matchMedia("(max-width:899px)");
+function mobileState(job) {
+  const narrow = phone.matches,
+    results = resultScreens.includes(currentScreen);
+  $("resultBack").hidden = !narrow || !results || currentScreen === "Overview";
+  $("tab0").disabled = !job;
+  $("tab0").classList.toggle("resultsActive", results);
+  if (narrow && results) $("tab0").setAttribute("aria-current", "page");
+  $("tabs").setAttribute("role", narrow ? "navigation" : "group");
+  $("showWhole").hidden = !narrow || $("whole").hidden;
+  $("tabs").hidden = narrow && currentScreen !== "Overview";
+  // On a phone these stay at the top of Results, not above every table.
+  $("saveBar").hidden =
+    !job || job.practice || (narrow && !["Overview", "Confirm"].includes(currentScreen));
+  $("moreFiles").hidden = !job || (narrow && currentScreen !== "Overview");
+  $("openGrading").hidden = currentScreen !== "Setup";
+  $("advanced").closest("label").hidden = !job;
+  $("setupTitle").textContent = narrow ? "Scan" : "Setup";
+  if (narrow && job?.invalid) expandStep($("answerStep"), true);
+}
+function expandStep(step, on) {
+  step.classList.toggle("collapsed", !on);
+  step.querySelector("h3 button").setAttribute("aria-expanded", String(on));
+}
+function initPhone() {
+  const moves = [];
+  const keyCountLabel = node("small");
+  $("answerStep").querySelector("h3").after(keyCountLabel);
+  const keySummary = () => (keyCountLabel.textContent = $("keyStatus").textContent);
+  new MutationObserver(keySummary).observe($("keyStatus"), { childList: true, subtree: true });
+  keySummary();
+  function movable(el, where) {
+    const anchor = document.createComment(el.id);
+    el.before(anchor);
+    moves.push((narrow) => (narrow ? where(el) : anchor.after(el)));
+  }
+  for (const id of ["change", "goConfirm", "tab0"]) movable($(id), (el) => $("toMore").before(el));
+  for (const el of [
+    $("compareOpen"),
+    $("help"),
+    $("advanced").closest("label"),
+    $("hideNames"),
+    $("practice"),
+    $("clear"),
+  ])
+    movable(el, (b) => $("phoneMore").append(b));
+  movable($("tabs"), (el) => $("results").append(el));
+  movable($("openGrading"), (el) => $("setupScreen").append(el));
+  movable($("stackBar"), (el) => $("listStep").after(el));
+  movable($("examStep"), (el) => $("listStep").after(el));
+  const setup = $("change").lastChild,
+    overview = $("tab0").lastChild;
+  const steps = ["answerStep", "listStep", "examStep"].map($);
+  for (const step of steps) {
+    const h = step.querySelector("h3"),
+      label = h.textContent;
+    h.replaceChildren(
+      node("span", label),
+      button(label, () => expandStep(step, step.classList.contains("collapsed"))),
+    );
+    step.classList.add("optionalStep");
+    expandStep(step, false);
+  }
+  const resize = () => {
+    const narrow = phone.matches;
+    $("fromPDF").textContent = narrow ? "Choose PDFs" : "PDF scans";
+    const focused = document.activeElement;
+    for (const move of moves) move(narrow);
+    setup.nodeValue = narrow ? "Scan" : "Setup";
+    overview.nodeValue = narrow ? "Results" : "Overview";
+    $("tabs").setAttribute("aria-label", "Result screens");
+    if (!narrow && currentScreen === "More")
+      showScreen(session?.ready ? session.dash.tab : "Setup", false);
+    for (const step of steps) if (step.contains(focused)) expandStep(step, true);
+    if (focused !== document.body) focused.focus({ preventScroll: true });
+    syncShell();
+    if (currentScreen === "Confirm" && !narrow) drawConfirmSheet(session);
+  };
+  phone.addEventListener("change", resize);
+  resize();
+
+  $("resultBack").onclick = () => showScreen("Overview");
+  $("showWhole").onclick = () => {
+    $("fullPicture").append($("confirmPicture"));
+    $("fullSheet").showModal();
+    drawConfirmSheet(session);
+  };
+  $("closeSheet").onclick = () => $("fullSheet").close();
+  $("fullSheet").onclose = () => $("whole").append($("confirmPicture"));
+  const keyboard = () => {
+    const typing = document.activeElement.matches(
+      "textarea,input:not([type=checkbox],[type=file],[type=radio]),[contenteditable]",
+    );
+    document.body.classList.toggle(
+      "typing",
+      typing && window.visualViewport?.height < innerHeight * 0.83,
+    );
+  };
+  window.visualViewport?.addEventListener("resize", keyboard);
+  document.addEventListener("focusin", keyboard);
+  document.addEventListener("focusout", () => requestAnimationFrame(keyboard));
+}
+
+// Capture summaries stay in memory. Never add roster information to stack records.
+function showLastSheet(run) {
+  const rec = stack.at(-1),
+    box = $("lastSheet"),
+    detail = run?.summaries?.get(rec);
+  const label = "Sheet " + stack.length;
+  box.hidden = !rec || !run || run.key;
+  box.textContent = box.hidden
+    ? ""
+    : [
+        hideCamera ? label : detail?.name || rec.raw || label,
+        detail?.score,
+        detail?.status || "Check after reading",
+      ]
+        .filter(Boolean)
+        .join(" · ");
+  const warning = $("cameraWarning");
+  warning.hidden = $("storeWarning").hidden;
+  warning.textContent = warning.hidden ? "" : $("storeWarning").textContent;
+}
+function rememberSheet(run, rec, person, s, maximum, waiting) {
+  run.summaries ??= new WeakMap();
+  run.summaries.set(rec, {
+    name: person?.name,
+    score: maximum !== undefined && s.total != null ? s.total + " / " + maximum : "",
+    status: s.open ? s.open + " to confirm" : waiting ? "Needs a check" : "Captured",
+  });
+  showLastSheet(run);
+}
+
 setupCamera();
+initShell();
 </script></body></html>
