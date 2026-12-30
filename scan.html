@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; worker-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#142842">
 <meta name="apple-mobile-web-app-title" content="Bubble Scanner">
 <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACoUlEQVR42u3dwY3CMBAF0BwpgCKog0440n8BoQEEicfjeJI3+seVFZmnSNgf7XJ/PEW+ZrEFAofAIXAIHAKHwCFwCBwCh8AhAofAIXAIHAKHwCFwCBwCR4esJjxwGDgMHHDAAQcccMABBxxwwAEHHHDAAQcccBg4DBxwwAEHHHDAcQCO2/t1wcABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAYdxtwIHHHDAAQcccMABBxxwwAEHHHDAAYeBw8ABBxxwwAEHHHDAUQFHpABxsvXh+LOtHT/CcuvDsXVng59fxfXh+PUq7vX5ZXT4Bjw/HOuWvYt8fnkdz+znVzDeumtt+5vdAU59fjh27NfkOLo//6VxjPwwMnxkPz8ccMABBxxtONq+HcyDI+n54fDmgAMOOOCAwzmHcw4npE5I3a24W3Er61ZWn0OfQxNME0yHVIcUDgOHgQMOOOCAAw444IADDjjggAMOOOCAAw4Dh7sVOMLb6lYWDn0OOGI7O1tTK3t9OAp3PLPX1z4v3A5ftc9Pg6PvHw9Y3y/eCv8izS/e4IADDjiuiaPt28fh68PhzQEHHHDAAYdzDuccTkidkLpbcbfiVtatrD6HPocmmCaYDqkOKRwGDgMHHHDAAQcccMABBxxwwAEHHHDAAQccBg53K3CEt9WtLBz6HHDsfBWXboLFfcBRuOPZIEOHdN7/Dpm9fl8fcJznR0pwVP2P1NnrZ/iAAw444ICjDUfbt4N51ofDmwMOOOCAAw7nHM45nJA6IXW34m7FraxbWTj0OeDQBNME0yHVIdU+HzVwGDgMHHDAAQcccMABBxxwwAEHHHDAAQcccBg4DBxSLHAIHAKHwCFwCBwCh8AhcAgcAocIHAKHwCFwCBwCh8AhcMhp8wHNbBeb6sugTgAAAABJRU5ErkJggg==">
@@ -1280,6 +1280,62 @@ html {
     contain-intrinsic-size: auto 400px;
   }
 }
+.toolSwitch {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: #2b4159;
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+.toolSwitch a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  flex: 1;
+  text-decoration: none;
+  color: white;
+  font-weight: 650;
+  border-radius: 10px;
+}
+.toolSwitch [aria-current] {
+  background: white;
+  color: var(--navy);
+}
+@media (min-width: 900px) {
+  #setupScreen .toolSwitch {
+    display: none;
+  }
+}
+@media (max-width: 899px) {
+  #rail .toolSwitch {
+    display: none;
+  }
+}
+
+#offlineNotice:not([hidden]) {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 14px;
+  border: 1px solid var(--teal);
+  border-radius: 12px;
+  background: #edf7f5;
+  color: var(--navy);
+  margin-bottom: 14px;
+}
+#offlineNotice strong {
+  flex: 1 1 280px;
+}
+#offlineNotice button {
+  min-height: 44px;
+}
+[data-offline] {
+  color: var(--teal);
+  font-weight: 650;
+}
 
 </style></head>
 <body>
@@ -1289,8 +1345,9 @@ html {
 <rect x="4" y="3" width="46" height="54" rx="6"/><path d="M13 13h28M13 19h20" stroke="#c5d8ec"/>
 <circle cx="16" cy="30" r="3.5"/><circle cx="27" cy="30" r="3.5" fill="#86dfcf" stroke="#86dfcf"/><circle cx="38" cy="30" r="3.5"/>
 <circle cx="16" cy="43" r="3.5" fill="#86dfcf" stroke="#86dfcf"/><circle cx="27" cy="43" r="3.5"/><circle cx="38" cy="43" r="3.5"/></svg>
-<div><div class="dept">Queens College Physics</div><h1>Bubble Sheet Scanner</h1></div></div>
+<div><div class="dept">Queens College Physics</div><h1>Bubble Sheets</h1></div></div>
 
+<div class="toolSwitch"><a class="toPrefill" href="./">Print</a><a href="scan.html" aria-current="true">Grade</a></div>
 <h2>This exam</h2>
 <button id="change" data-screen="Setup">Setup</button>
 <button id="goConfirm" data-screen="Confirm" disabled>Confirm <span id="badge"></span></button>
@@ -1319,7 +1376,13 @@ html {
 </header>
 <nav id="bottom" aria-label="Scanner"><button data-screen="More" id="toMore">More</button></nav>
 <main>
-<section id="phoneMore" hidden><h2 id="moreTitle" tabindex="-1">More</h2></section>
+<div id="offlineNotice" role="status" hidden>
+  <strong>A new version is ready. Reload when you are done.</strong>
+  <button id="offlineReload" type="button" class="primary">Reload</button>
+  <button id="offlineDismiss" type="button">Dismiss</button>
+</div>
+
+<section id="phoneMore" hidden><h2 id="moreTitle" tabindex="-1">More</h2><p data-offline>Open this page once with internet to use it without Wi-Fi.</p></section>
 <button id="resultBack" hidden>Back to Results</button>
 <div id="messages"><div id="curveNotice" role="status" hidden></div><p id="privacyMode" hidden>Names, IDs and seats hidden in the dashboard. Sheets, confirmation and files still show them.</p>
 <div id="saving" role="status" class="notice"></div><p id="storeWarning" class="warn" role="alert" hidden></p>
@@ -1330,6 +1393,7 @@ html {
 <div id="gradingWarning" class="warn" role="alert" hidden></div>
 </div>
 <section id="setupScreen">
+<div class="toolSwitch"><a class="toPrefill" href="./">Print</a><a href="scan.html" aria-current="true">Grade</a></div>
 <div class="line"><h2 id="setupTitle" tabindex="-1">Setup</h2></div>
 <div id="recover" hidden><button id="resumeStack"></button> <button id="discardStack">Delete them</button></div>
 <fieldset id="setup" autocomplete="off">
@@ -1466,6 +1530,7 @@ html {
 <dialog id="sharing"><p id="shareNote"></p><button id="shareReady">Share file</button> <button id="shareSave" hidden>Download</button> <button id="cancelShare">Cancel</button></dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
 <div class="line"><h2 id="guideTitle">Scanner guide</h2><button class="push" id="printGuide">Print guide</button><button id="closeGuide">Close</button></div>
+<p data-offline>Open this page once with internet to use it without Wi-Fi.</p>
 <div class="guideLayout">
 <nav aria-label="Guide contents">
 <input type="search" id="guideSearch" aria-label="Search topics" placeholder="Search topics" autocomplete="off" spellcheck="false" autofocus>
@@ -2065,6 +2130,7 @@ function versionCard(job, s, inline = false) {
     const b = button(v, () => {
       s.manual = v;
       update(job);
+      if (!inline) passConfirmed(job, s.versionPhoto);
     });
     b.setAttribute("aria-label", "Version " + v);
     line.append(b);
@@ -2094,7 +2160,7 @@ function updateVersions(job, s) {
     });
     s.check = s.items.filter((q) => q.status !== "settled");
     job.rebuild = true;
-    job.presented = null;
+    job.redraw = true;
   }
 }
 function versionResults(job, active) {
@@ -2760,7 +2826,8 @@ function classify(row, multi) {
   const uncertain =
     !crosses.length &&
     !double &&
-    (noisy ||
+    (row.possibleLight ||
+      noisy ||
       row.weak ||
       // On a photo, a crossed-out fill can look like a second selected choice.
       (row.camera && multi && picks.length > 1 && picks.some((x) => !x.evidence?.solid)) ||
@@ -2794,6 +2861,7 @@ function classify(row, multi) {
     status,
     marks,
     uncertain,
+    possibleLight: !!row.possibleLight,
     weak: !!row.weak,
     light,
     faint,
@@ -2801,6 +2869,79 @@ function classify(row, multi) {
     crosses: crosses.map((x) => x.letter),
     decision: null,
   };
+}
+
+// Align the printed rim locally before looking for ink between the rim
+// and the letter. A one-pixel halo around the printed letter is off limits.
+function pencilSample(im, blank, m, xy) {
+  const [x, y] = at(m, xy).map(Math.round),
+    [u, v] = at(identity, xy).map(Math.round),
+    r = xy[2] * S,
+    scale = Math.hypot(m[0], m[1]);
+  let best = -Infinity, cx, cy;
+  for (let dy = -4; dy <= 4; dy++)
+    for (let dx = -4; dx <= 4; dx++) {
+      let score = 0;
+      for (const [a, b] of rays) {
+        const tone = (d) => pixel(im, x + dx + Math.round(a * d * scale * r), y + dy + Math.round(b * d * scale * r));
+        score += tone(1.25) + tone(0.75) - 2 * tone(1);
+      }
+      if (score > best) {
+        best = score;
+        cx = x + dx;
+        cy = y + dy;
+      }
+    }
+  const tones = [];
+  let strokes = 0;
+  for (let j = -10; j <= 10; j++)
+    for (let i = -10; i <= 10; i++) {
+      if (i * i + j * j >= (0.79 * r) ** 2) continue;
+      const ink = 255 - pixel(im, cx + Math.round(scale * i), cy + Math.round(scale * j));
+      tones.push(ink);
+      if (ink <= 40) continue;
+      let empty = true;
+      for (let a = -1; a <= 1; a++)
+        for (let b = -1; b <= 1; b++)
+          if (pixel(blank, u + i + a, v + j + b) < 220) empty = false;
+      if (empty) strokes++;
+    }
+  tones.sort((a, b) => a - b);
+  return { strokes, tone: tones[20], rim: best / 96 };
+}
+
+// PDF scans only. Compare with both other letters here and the same
+// letter elsewhere. Only a previously settled blank can become a question.
+function flagPaper(sheet, im, blank, form) {
+  const blanks = sheet.rows.map((row) => {
+    const q = classify(row, false);
+    return q.status === "settled" && q.answer === "-";
+  });
+  // Remember the evidence on new PDF readings only. The grading rule
+  // may later change, and older saved readings keep their own decisions.
+  for (const row of sheet.rows) {
+    const q = classify(row, false);
+    if (q.status === "settled" && q.faint && row.some(
+      (x) => x.letter !== q.answer && x.ink >= 15 && x.evidence.shaded && !x.cross
+    )) row.shadedSecond = true;
+  }
+  if (!blanks.some(Boolean)) return;
+  const samples = sheet.rows.map((row, j) =>
+    row.map((mark, i) => mark.ink < 15 ? pencilSample(im, blank, sheet.m, form.rows[j][i]) : null),
+  );
+  function background(peers, key) {
+    const values = peers.filter(Boolean).map((p) => p[key]).sort((a, b) => a - b);
+    return values[Math.floor(values.length * 0.4)];
+  }
+  samples.forEach((row, j) => {
+    if (!blanks[j]) return;
+    if (row.some((sample, i) => {
+      if (!sample || sample.rim < 45) return false;
+      const column = samples.map((other) => other[i]);
+      const excess = (key) => sample[key] - Math.max(background(column, key), background(row, key));
+      return excess("strokes") >= 13 || excess("tone") >= 10;
+    })) sheet.rows[j].possibleLight = true;
+  });
 }
 
 // Solid, roughly square dark spots below one brightness. Add those not found before.
@@ -2851,9 +2992,32 @@ function cameraDark({ p, w, h }, threshold, size, pts) {
   }
 }
 
+// A strip of paper reaching the preview border can leave a bubble
+// standing in for a missing square. Only name a side against a darker
+// surrounding desk. A uniformly bright background gives no direction.
+function cameraEdge(p, w, h, paper, flipped) {
+  const sides = [];
+  let desk = 0;
+  function sample(name, start, stride, count) {
+    let bright = 0;
+    for (let i = 0; i < count; i += 2) {
+      const tone = p[start + i * stride];
+      if (tone > paper * 0.76) bright++;
+      if (tone < paper * 0.67) desk++;
+    }
+    if (bright > count * 0.02) sides.push(name);
+  }
+  sample(flipped ? "right" : "left", 0, w, h);
+  sample(flipped ? "left" : "right", w - 1, w, h);
+  sample("top", 0, 1, w);
+  sample("bottom", (h - 1) * w, 1, w);
+  if (!sides.length || desk < (w + h) / 8) return "";
+  return sides.length === 1 ? "Move back. The " + sides[0] + " side is cut off." : "Move back";
+}
+
 // Locate filled registration squares on a small preview. Keep coordinates
 // relative to the image so the full resolution pass can use the same seed.
-function cameraFind({ p, w, h }) {
+function cameraFind({ p, w, h }, flipped = false) {
   const size = Math.min(w, h),
     pts = [],
     counts = new Uint32Array(256);
@@ -2887,25 +3051,48 @@ function cameraFind({ p, w, h }) {
         )
           continue;
         if (x * v - y * u < 0) {
-          mirror = true;
+          // A clipped corner can leave an interior mark in its place.
+          // Only diagnose a mirror for the three largest spots with a
+          // plausible fourth corner, allowing a little perspective.
+          const dx = b[0] + c[0] - a[0],
+            dy = b[1] + c[1] - a[1];
+          if (
+            [a, b, c].every((point) => pts.indexOf(point) < 3) &&
+            dx >= -0.06 &&
+            dx <= 1.06 &&
+            dy >= -0.06 &&
+            dy <= 1.06
+          )
+            mirror = true;
           continue;
         }
         sets.push({ tri: [a, b, c], area: l * m, width: l });
       }
   sets.sort((a, b) => b.area - a.area);
-  const first = sets[0];
+  const first = sets[0],
+    edge = cameraEdge(p, w, h, paper, flipped);
+  if (!first && !edge && !mirror && pts.length < 2) {
+    // Pale corners are evidence for a lighting hint only. Never use
+    // these extra components as alignment seeds.
+    const pale = [];
+    for (const level of [0.56, 0.66, 0.75]) cameraDark({ p, w, h }, paper * level, size, pale);
+    const large = pale.filter((q) => q[2] > (size * 0.012) ** 2);
+    if (
+      large.length >= 3 &&
+      large.some((a) => large.some((b) => Math.hypot((a[0] - b[0]) * w, (a[1] - b[1]) * h) > size * 0.6))
+    )
+      return { pts, hint: "More light" };
+  }
   if (!first)
     return {
       pts,
-      hint: mirror
-        ? "Picture is mirrored. Switch cameras."
-        : pts.length >= 2
-          ? "Move back"
-          : "Move closer",
+      hint:
+        edge ||
+        (mirror ? "Picture is mirrored. Switch cameras." : pts.length >= 2 ? "Move back" : "Move closer"),
     };
   if (sets.some((t) => t.area > 0.65 * first.area && t.tri.every((p) => !first.tri.includes(p))))
-    return { hint: "Show one sheet at a time" };
-  return { ...first, pts, sets: sets.slice(0, 4) };
+    return { hint: edge || "Show one sheet at a time" };
+  return { ...first, edge, pts, sets: sets.slice(0, 4) };
 }
 
 // Estimate paper brightness on a quarter-size grid. Separable closing
@@ -2955,7 +3142,7 @@ function cameraFlat({ p, w, h }) {
 // Three fixed corners leave two perspective parameters. In the affine
 // basis of the observed triangle, (x,y) maps to
 // (x(1+a), y(1+b)) / (1+ax+by). Fit only those two free parameters.
-function cameraWarp(im, tri, form, [a, b]) {
+function cameraWarp(im, tri, form, [a, b, bend], points, radius) {
   const [[x0, y0], [x1], [, y1]] = form.squares,
     dx = (x1 - x0) * S,
     dy = (y1 - y0) * S,
@@ -2964,15 +3151,43 @@ function cameraWarp(im, tri, form, [a, b]) {
     h = 1650,
     p = new Uint8Array(w * h),
     src = im.p;
+  // Intermediate fits only inspect cameraHits patches. Mark every 32px
+  // tile touched by the template, search and wide-search refinement.
+  // The last pass always generates the entire page.
+  const stride = Math.ceil(w / 32);
+  let tiles;
+  if (points) {
+    tiles = new Uint8Array(stride * Math.ceil(h / 32));
+    const pad = radius + (radius > 10 ? 23 : 13);
+    for (const pt of points) {
+      const [x, y] = at(identity, pt).map(Math.round);
+      for (let row = Math.max(0, (y - pad) >> 5); row <= Math.min(h - 1, y + pad) >> 5; row++)
+        tiles.fill(
+          1,
+          row * stride + Math.max(0, (x - pad) >> 5),
+          row * stride + (Math.min(w - 1, x + pad) >> 5) + 1,
+        );
+    }
+  }
+  const offsets = bend?.across
+    ? Float64Array.from({ length: w }, (_, i) => bend.k * curlShape((i - x0 * S) / dx, bend.kind))
+    : null;
   for (let j = 0; j < h; j++) {
     const y = (j - y0 * S) / dy,
-      Y = y * (1 + b);
+      Y = y * (1 + b),
+      rowLift = bend && !offsets ? bend.k * curlShape(y, bend.kind) : 0;
     for (let i = 0; i < w; i++) {
+      if (tiles && !(i & 31) && !tiles[(j >> 5) * stride + (i >> 5)]) {
+        i += 31;
+        continue;
+      }
       const x = (i - x0 * S) / dx,
-        X = x * (1 + a),
-        d = 1 + x * a + y * b,
-        l = (u + ((r - u) * X + (t - u) * Y) / d) * im.w - 0.5,
-        m = (v + ((s - v) * X + (z - v) * Y) / d) * im.h - 0.5;
+        lift = offsets ? offsets[i] : rowLift,
+        X = x * (1 + a) - lift / 2,
+        V = Y - lift / 2,
+        d = 1 + x * a + y * b - lift,
+        l = (u + ((r - u) * X + (t - u) * V) / d) * im.w - 0.5,
+        m = (v + ((s - v) * X + (z - v) * V) / d) * im.h - 0.5;
       if (l < 0 || m < 0 || l >= im.w - 1 || m >= im.h - 1) {
         p[j * w + i] = 255;
         continue;
@@ -3050,14 +3265,7 @@ function cameraFit(hits, form, tol) {
   const data = hits.map(([i, j, u, v]) => {
     const x = (i - x0 * S) / W,
       y = (j - y0 * S) / H;
-    return [
-      W * x * (1 - x) - x * u,
-      -W * x * y - y * u,
-      u,
-      -H * x * y - x * v,
-      H * y * (1 - y) - y * v,
-      v,
-    ];
+    return [W * x * (1 - x) - x * u, -W * x * y - y * u, u, -H * x * y - x * v, H * y * (1 - y) - y * v, v];
   });
   let best = [],
     fit;
@@ -3091,20 +3299,210 @@ function cameraFit(hits, form, tol) {
   const det = aa * bb - ab * ab;
   return det > 0 ? [(au * bb - ab * bu) / det, (bu * aa - ab * au) / det] : null;
 }
+// The first word search also measures departures from a plane. Try a
+// smooth arch and a lifted edge on either axis. Subtract the straight
+// chord so the three detected corners stay fixed.
+function curlShape(t, kind) {
+  if (kind === 2) return Math.max(0, (t - 0.6) / 0.4) ** 2 - t;
+  if (kind === 3) return curlShape(1 - t, 2);
+  return 4 * t * (1 - t);
+}
+
+// Weighted least squares for perspective a,b and one height fraction.
+// Downweight unmatched words, then count only close independent anchors.
+function curlFit(hits, form) {
+  if (hits.length < Math.max(14, form.words.length * 0.5)) return null;
+  const [[x0, y0], [x1], [, y1]] = form.squares,
+    w = (x1 - x0) * S,
+    h = (y1 - y0) * S;
+  let best,
+    cost = Infinity;
+  for (let kind = 1; kind <= 3; kind++) {
+    for (const across of [false, true]) {
+      const rows = hits.map(([i, j, u, v]) => {
+        const x = (i - x0 * S) / w,
+          y = (j - y0 * S) / h,
+          f = curlShape(across ? x : y, kind);
+        return [
+          w * x * (1 - x) - x * u,
+          -w * x * y - y * u,
+          f * (w * (x - 0.5) + u),
+          u,
+          -h * x * y - x * v,
+          h * y * (1 - y) - y * v,
+          f * (h * (y - 0.5) + v),
+          v,
+        ];
+      });
+      let a = 0,
+        b = 0,
+        k = 0;
+      const error = (r) =>
+        (a * r[0] + b * r[1] + k * r[2] - r[3]) ** 2 + (a * r[4] + b * r[5] + k * r[6] - r[7]) ** 2;
+      for (const limit of [Infinity, 36, 9, 4, 2]) {
+        let aa = 0,
+          ab = 0,
+          ac = 0,
+          bb = 0,
+          bc = 0,
+          cc = 0,
+          au = 0,
+          bu = 0,
+          cu = 0;
+        for (const row of rows) {
+          const weight = 1 / (1 + error(row) / limit);
+          for (const i of [0, 4]) {
+            const x = row[i],
+              y = row[i + 1],
+              z = row[i + 2],
+              u = row[i + 3];
+            aa += weight * x * x;
+            ab += weight * x * y;
+            ac += weight * x * z;
+            bb += weight * y * y;
+            bc += weight * y * z;
+            cc += weight * z * z;
+            au += weight * x * u;
+            bu += weight * y * u;
+            cu += weight * z * u;
+          }
+        }
+        const det = aa * (bb * cc - bc * bc) - ab * (ab * cc - ac * bc) + ac * (ab * bc - ac * bb);
+        if (!(det > 0)) break;
+        a = (au * (bb * cc - bc * bc) + bu * (ac * bc - ab * cc) + cu * (ab * bc - ac * bb)) / det;
+        b = (au * (ac * bc - ab * cc) + bu * (aa * cc - ac * ac) + cu * (ab * ac - aa * bc)) / det;
+        k = (au * (ab * bc - ac * bb) + bu * (ab * ac - aa * bc) + cu * (aa * bb - ab * ab)) / det;
+      }
+      if (!(Math.abs(a) < 0.2 && Math.abs(b) < 0.2 && Math.abs(k) > 0.006 && Math.abs(k) < 0.04)) continue;
+      const score = rows.reduce((sum, r) => sum + Math.min(16, error(r)), 0);
+      if (score < cost && rows.filter((r) => error(r) < 9).length >= rows.length * 0.65) {
+        cost = score;
+        best = [a, b, { kind, across, k }];
+      }
+    }
+  }
+  return best;
+}
+
+// The word search is coarse. Measure again on every bubble with the bend
+// applied, and express those places in the unbent page that curlFit expects.
+function curlRefine(im, tri, form, blank, params) {
+  const [[x0, y0], [x1], [, y1]] = form.squares,
+    w = (x1 - x0) * S,
+    h = (y1 - y0) * S,
+    [a, b, { kind, across, k }] = params,
+    points = form.rows.flat().concat(form.ids.flat(), form.words),
+    cur = cameraWarp(im, tri, form, params, points, 10),
+    hits = cameraHits(cur, blank, points, 10).map(([i, j, u, v]) => {
+      const x = (i + u - x0 * S) / w,
+        y = (j + v - y0 * S) / h,
+        lift = k * curlShape(across ? x : y, kind),
+        d = 1 + x * a + y * b - lift;
+      return [
+        i,
+        j,
+        ((x * (1 + a) - lift / 2) / d) * w + x0 * S - i,
+        ((y * (1 + b) - lift / 2) / d) * h + y0 * S - j,
+      ];
+    });
+  return curlFit(hits, form);
+}
+
+// A repeating bubble grid can agree one row away. Compare the actual
+// question numbers against alternatives beyond one pitch on both sides.
+// For each ID column require multiple distinct digits (one may be filled).
+function curlLabels(im, blank, form) {
+  function matches(pt, pitch, digit) {
+    const [x, y] = at(identity, pt).map(Math.round);
+    const offsets = [],
+      weights = [];
+    let sum = 0,
+      square = 0;
+    for (let j = -10; j <= 10; j += 2)
+      for (let i = -15; i <= 15; i += 2) {
+        if (digit && i * i + j * j > 81) continue;
+        const pos = (y + j) * im.w + x + i;
+        let v = 0;
+        for (let yy = -1; yy <= 1; yy++) for (let xx = -1; xx <= 1; xx++) v += blank.p[pos + yy * im.w + xx];
+        offsets.push(pos);
+        weights.push(v);
+        sum += v;
+        square += v * v;
+      }
+    const n = weights.length,
+      variance = square - (sum * sum) / n;
+    let near = 0,
+      far = 0;
+    for (let dy = -pitch - 5; dy <= pitch + 5; dy++) {
+      if (y + dy < 10 || y + dy + 10 >= im.h) continue;
+      for (let dx = -4; dx <= 4; dx++) {
+        let dot = 0,
+          total = 0,
+          sq = 0;
+        const shift = dy * im.w + dx;
+        for (let l = 0; l < n; l++) {
+          const v = im.p[offsets[l] + shift];
+          dot += weights[l] * v;
+          total += v;
+          sq += v * v;
+        }
+        const c = (dot - (sum * total) / n) / Math.sqrt(variance * (sq - (total * total) / n));
+        if (dx * dx + dy * dy <= 16) near = Math.max(near, c || 0);
+        else far = Math.max(far, c || 0);
+      }
+    }
+    return near > 0.55 && near > far + 0.015;
+  }
+  const pitch = Math.round(Math.abs(form.labels[1][1] - form.labels[0][1]) * S);
+  if (!form.labels.every((pt) => matches(pt, pitch, false))) return false;
+  for (const col of form.ids) {
+    const step = Math.round(Math.abs(col[1][1] - col[0][1]) * S);
+    if (col.filter((pt) => matches(pt, step, true)).length < 5) return false;
+  }
+  return true;
+}
+
+// A missing match alone says nothing about form choice. Look for the
+// characteristic ID grid of another layout. Forms 20 and 21 share it.
+function otherGrid(im, form) {
+  function rings(layout) {
+    let count = 0;
+    for (const col of layout.ids) {
+      for (const pt of col) {
+        const [x, y] = at(identity, pt),
+          radius = pt[2] * S;
+        let contrast = 0;
+        for (let i = 0; i < 48; i += 4) {
+          const [a, b] = rays[i];
+          const value = (r) => pixel(im, Math.round(x + a * r), Math.round(y + b * r));
+          contrast += value(radius + 4) - Math.min(value(radius - 1), value(radius), value(radius + 1));
+        }
+        if (contrast > 12 * 22) count++;
+      }
+    }
+    return count;
+  }
+  return (
+    rings(form) < 12 &&
+    Object.values(forms).some((other) => other.ids[0][0][0] !== form.ids[0][0][0] && rings(other) > 50)
+  );
+}
 async function cameraRectify(frame, found, form, blank) {
   if (!found.sets) return null;
   const im = cameraFlat(frame),
     answers = form.rows.flat(),
     ids = form.ids.flat(),
     all = answers.concat(ids);
+  const candidates = [];
   for (const { tri } of found.sets) {
     let params = [0, 0],
       cur;
     for (const radius of [48, 18, 8, 4]) {
       await pause();
-      cur = cameraWarp(im, tri, form, params);
-      const points = radius > 10 ? form.words : all,
-        hits = cameraHits(cur, blank, points, radius);
+      const points = radius > 10 ? form.words : all;
+      cur = cameraWarp(im, tri, form, params, points, radius);
+      const hits = cameraHits(cur, blank, points, radius);
+      if (radius === 48) candidates.push({ tri, hits });
       const fit = hits.length >= points.length * 0.24 && cameraFit(hits, form, radius > 20 ? 7 : 4);
       if (!fit) {
         cur = null;
@@ -3113,11 +3511,49 @@ async function cameraRectify(frame, found, form, blank) {
       params = params.map((v, i) => (1 + v) * (1 + fit[i]) - 1);
     }
     if (!cur) continue;
-    cur = cameraWarp(im, tri, form, params);
+    const flat = verify(tri, params);
+    if (flat) return flat;
+  }
+  // Only diagnose softness on the rejected path. Check the strongest
+  // transition across each corner on the same scale as a 1080px photo.
+  const seed = candidates[0]?.tri;
+  if (!seed) return null;
+  const step = Math.max(1, Math.round(Math.min(frame.w, frame.h) / 1080));
+  found.soft =
+    seed.filter(([x, y]) => {
+      const u = Math.round(x * frame.w),
+        v = Math.round(y * frame.h);
+      for (let i = -24; i < 24; i++) {
+        const a = pixel(frame, u + i * step, v),
+          b = pixel(frame, u + (i + 1) * step, v);
+        if (Math.abs(a - b) > 45) return false;
+      }
+      return true;
+    }).length >= 2;
+  if (found.soft) return null;
+  for (const { tri, hits } of candidates) {
+    let params = curlFit(hits, form);
+    if (!params) continue;
+    await pause();
+    params = curlRefine(im, tri, form, blank, params) || params;
+    if (Math.max(Math.abs(params[0]), Math.abs(params[1])) > 0.15) continue;
+    found.curl = true;
+    const bent = verify(tri, params);
+    if (bent && curlLabels(bent.im, blank, form)) return bent;
+    break;
+  }
+  if (!found.curl && !found.edge) {
+    const grids = Object.values(forms).flatMap((f) => f.ids.flat());
+    const view = cameraWarp(im, seed, form, [0, 0], grids, 4);
+    found.wrong = otherGrid(view, form);
+  }
+  return null;
+
+  function verify(tri, params) {
+    const cur = cameraWarp(im, tri, form, params);
     const agrees = (pts) =>
-      cameraHits(cur, blank, pts, 4).filter(([, , x, y]) => x * x + y * y < 6.25).length >
-      pts.length * 0.55;
-    if (!agrees(answers) || !agrees(ids)) continue;
+      cameraHits(cur, blank, pts, 4).filter(([, , x, y]) => x * x + y * y < 6.25).length > pts.length * 0.55;
+    if (!agrees(answers) || !agrees(ids)) return null;
     // A finger covering a strip can pass global alignment. Check the
     // unprinted gaps around every bubble for a broad obstruction.
     if (
@@ -3142,11 +3578,10 @@ async function cameraRectify(frame, found, form, blank) {
         return dark > 19 || visible < 5;
       })
     )
-      continue;
+      return null;
     const m = align(blank, cur, form);
-    if (m) return { im: cur, m };
+    return m ? { im: cur, m, tri } : null;
   }
-  return null;
 }
 
 // The bright part of a bubble: the 85th percentile inside the printed rim.
@@ -3198,6 +3633,12 @@ function cameraMeasure(im, blank, m, form, n) {
   });
   if (n < sheet.rows.length) sheet.last = versionReading(sheet.rows.at(-1));
   sheet.rows.length = n;
+  // A shadow can hide a pale fill completely. On a picture, ask before counting a
+  // question as blank, at the letter that looks darkest (David, 2026-12-29).
+  for (const row of sheet.rows) {
+    if (classify(row, true).answer === "-" && !row.some((x) => x.cross))
+      row.reduce((a, x) => (x.ink > a.ink ? x : a)).evidence.ring = true;
+  }
   return flagWeak(sheet);
 }
 function cameraFlags(sheets) {
@@ -3547,7 +3988,8 @@ function stopCamera(message) {
   $("live").srcObject = null;
   $("viewfinder").close();
   showLastSheet(null);
-  for (const el of document.querySelectorAll("#target i")) el.classList.remove("found");
+  for (const el of document.querySelectorAll("#target i")) el.removeAttribute("style");
+  cameraOutline(null);
   $("captured").textContent = "";
   $("captured").hidden = $("duplicates").hidden = true;
   $("cameraMessage").textContent = message || "";
@@ -3697,8 +4139,11 @@ async function startCamera(key = false) {
     }
   }
 }
-function samePose(a, b) {
-  return a && b && a.every(([x, y], i) => Math.hypot(x - b[i][0], y - b[i][1]) < 0.012);
+// Compare adjacent previews. A full reading can block previews for seconds.
+// Allow slow travel during that gap, but never a jump across the viewfinder.
+function samePose(a, b, elapsed = 0) {
+  const limit = Math.min(0.09, 0.012 + 0.000024 * elapsed);
+  return a && b && a.every(([x, y], i) => Math.hypot(x - b[i][0], y - b[i][1]) < limit);
 }
 function fingerprint(im) {
   const values = [];
@@ -3843,6 +4288,26 @@ function cameraHint(run, text, now = performance.now()) {
     run.hintSince = now;
   } else if (now - run.hintSince >= 1000) $("hint").textContent = text;
 }
+// Only show green for a triangle that passed full alignment. Place
+// the three marks in screen coordinates, including sideways pages.
+function cameraOutline(tri, flipped) {
+  document.querySelectorAll("#target i").forEach((el, i) => {
+    el.classList.toggle("found", !!tri);
+    if (!tri) return;
+    const [x, y] = tri[i];
+    const left = (x < 0.5) !== flipped;
+    el.style.left = left ? "0" : "auto";
+    el.style.right = left ? "auto" : "0";
+    el.style.top = y < 0.5 ? "0" : "auto";
+    el.style.bottom = y < 0.5 ? "auto" : "0";
+  });
+}
+function alignmentHint(found, elapsed) {
+  if (found.edge) return found.edge;
+  if (found.curl) return "Flatten the sheet";
+  if (found.soft) return "Hold still";
+  return found.wrong && elapsed > 3000 ? "Wrong form?" : "Hold the phone level";
+}
 async function cameraLoop(run) {
   if (run !== cameraRun) return;
   const hint = (t) => cameraHint(run, t);
@@ -3853,11 +4318,10 @@ async function cameraLoop(run) {
     }
     const v = $("live"),
       small = framePixels(v, Math.round((720 * v.videoWidth) / Math.max(v.videoWidth, v.videoHeight)));
-    const found = cameraFind(small);
-    document
-      .querySelectorAll("#target i")
-      .forEach((el, i) => el.classList.toggle("found", !!found.tri || !!found.pts?.[i]));
+    const flipped = $("mirror").getAttribute("aria-pressed") === "true";
+    const found = cameraFind(small, flipped);
     if (!found.tri) {
+      cameraOutline(null);
       if (++run.absent >= 3) run.blocked = null;
       run.pose = null;
       run.retry = null;
@@ -3866,15 +4330,20 @@ async function cameraLoop(run) {
       return;
     }
     run.absent = 0;
-    if (!samePose(run.pose, found.tri)) {
-      run.pose = found.tri;
+    const now = performance.now();
+    const steady = samePose(run.pose, found.tri, now - run.poseTime);
+    run.pose = found.tri;
+    run.poseTime = now;
+    if (!steady) {
+      cameraOutline(null);
+      run.retry = null;
       run.since = Date.now();
       run.frames = [];
-      hint("Hold still");
+      hint(found.edge || "Hold still");
       return;
     }
     if (!run.manual && Date.now() - run.since < 480) {
-      hint("Hold still");
+      hint(found.edge || "Hold still");
       return;
     }
     // Check contrast on the scale of print before allocating a full frame.
@@ -3885,6 +4354,7 @@ async function cameraLoop(run) {
       if (small.p[i] < 32) dark++;
     }
     if (edges < small.p.length / 1800) {
+      cameraOutline(null);
       hint(dark > small.p.length / 10 ? "Your shadow is too dark" : "Hold still");
       run.frames = [];
       return;
@@ -3893,9 +4363,10 @@ async function cameraLoop(run) {
     run.checked = Date.now();
     const r = await cameraRectify(framePixels(v), found, run.form, run.blank);
     if (run !== cameraRun) return;
+    cameraOutline(r?.tri, flipped);
     if (!r) {
       run.retry ??= Date.now();
-      hint(Date.now() - run.retry > 3000 ? "Wrong form?" : "Hold the phone level");
+      hint(alignmentHint(found, Date.now() - run.retry));
       run.frames = [];
       return;
     }
@@ -3918,7 +4389,8 @@ async function cameraLoop(run) {
       const changed = sheet.rows.filter(
         (row, i) => classify(row, true).answer !== classify(first.rows[i], true).answer,
       ).length;
-      if (changed > Math.max(3, run.n * 0.4)) run.frames = [];
+      const newID = !sheet.problem && !first.problem && sheet.raw !== first.raw;
+      if (newID || changed > Math.max(3, run.n * 0.4)) run.frames = [];
     }
     run.frames.push(sheet);
     hint("Hold still");
@@ -6579,6 +7051,8 @@ function interpret(row, rule, old) {
   // Keep raw marks for inspection, but never carry a tentative letter into a no-default review.
   if (q.status === "choose") q.answer = "-";
   if (q.double && rule.set) q.answer = classify(row, true).answer;
+  if (row.shadedSecond && q.faint && q.status === "settled" && rule.key?.length === 1)
+    q.status = "suggest";
   if (q.faint && q.status === "settled") {
     const withFaint = row
       .filter((x) => !x.cross && x.ink >= 15)
@@ -9818,6 +10292,17 @@ function advance(job, skip = false) {
   job.reviewing = !!next;
   confirmStep(job, true);
 }
+// Confirming a card that was already confirmed changes nothing, so nothing else moves the
+// queue. Go to the next open item, or while reviewing a finished queue, to the next one.
+function passConfirmed(job, key) {
+  const pos = job.queue.findIndex((e) => e.key === key);
+  if (job.queueChoice !== key || pos < 0 || job.queue[pos].pending) return;
+  if (job.queue.some((e) => e.pending)) return advance(job);
+  job.history.push(key);
+  job.queueChoice = job.queue[pos + 1]?.key;
+  job.reviewing = !!job.queueChoice;
+  confirmStep(job, true);
+}
 function readingNote(s, i) {
   const q = s.items[i],
     row = s.rows[i],
@@ -9876,19 +10361,26 @@ function answerCard(job, s, q, i) {
   const rule = s.layout.rules[i],
     raw = classify(s.rows[i], true).answer;
   const prompt = q.uncertain
-    ? q.weak
+    ? q.possibleLight
+      ? "There may be a very light mark here. Choose the letter or Blank."
+      : q.weak
       ? "One mark, much lighter than this student's others. It may be erased. Choose the letter or Blank."
-      : "The marks are unclear. Choose an answer."
+      : s.rows[i].camera && raw === "-"
+        ? "This looks blank in the picture. Choose Blank, or the letter if you see a mark."
+        : "The marks are unclear. Choose an answer."
     : q.status === "choose"
-      ? "Only crossed marks were found. Choose an answer."
+      ? (q.crosses.length === 1
+          ? "This mark may be an answer or a cross-out."
+          : "These marks may be answers or cross-outs.") + " Choose the letter or Blank."
       : q.double
         ? (raw.length === 2 ? "Two" : "Several") + " bubbles are filled."
         : q.crosses.length
-          ? "A mark is crossed out."
+          ? "A mark looks crossed out."
           : "A second mark is faint.";
   card.append(node("p", prompt + " Select letters to add or remove them."), s.photos[i], line, result);
   const current = () => q.proposed ?? q.decision ?? (q.status === "suggest" ? q.answer : null);
   function select(value) {
+    $("blankGroup")?.remove();
     const old = current();
     q.proposed = given(value) ? togglePick(s, i, old || "-", value) : value;
     if (q.decision) {
@@ -9907,6 +10399,8 @@ function answerCard(job, s, q, i) {
   const save = button(
     "Confirm and next",
     () => {
+      // Keep how it was first decided when nothing changed.
+      if (q.decision && q.proposed === undefined) return passConfirmed(job, q);
       const value = current(),
         automatic = q.proposed === undefined && !q.decision && value === q.answer;
       delete q.proposed;
@@ -9945,6 +10439,50 @@ function answerCard(job, s, q, i) {
   };
   card.refresh = refresh;
   return card;
+}
+// Offer a short, explicit review of camera blanks on this page. Reopened
+// grading loads one crop at a time, so keep its single-question controls.
+function blankGroup(job, s, current) {
+  if (job.reopened || job.invalid) return;
+  function eligible(i) {
+    const q = s.items[i], row = s.rows[i];
+    return row.camera && !row.cameraConflict && !q.crosses.length &&
+      q.proposed === undefined && pendingAnswer(q) && s.photos?.[i] &&
+      classify(row, true).answer === "-";
+  }
+  if (!eligible(current)) return;
+  const indices = [current];
+  for (let i = 0; i < s.items.length && indices.length < 4; i++)
+    if (i !== current && eligible(i)) indices.push(i);
+  if (indices.length < 2) return;
+
+  const group = node("details");
+  group.id = "blankGroup";
+  group.append(node("summary", "Check " + indices.length + " possible blanks together"));
+  const pictures = indices.map((i) => {
+    const img = s.photos[i].cloneNode();
+    const check = button("Check Q" + (i + 1), () => {
+      group.open = false;
+      if (current !== i) job.history.push(job.queueChoice);
+      job.queueChoice = s.items[i];
+      confirmStep(job, true);
+    });
+    group.append(img, check);
+    return img;
+  });
+  const all = button("All blank", () => {
+    if (!group.open || !group.isConnected || job.invalid ||
+        job.queueChoice !== s.items[current] || !indices.every(eligible) ||
+        !pictures.every((img) => img.naturalWidth && img.getClientRects().length)) return;
+    for (const i of indices) {
+      s.items[i].accepted = false;
+      s.items[i].decision = "-";
+    }
+    update(job);
+    focusQueue();
+  }, "primary");
+  group.append(node("p", "Check each picture before counting all of these answers as blank."), all);
+  return group;
 }
 function drawCards(job) {
   job.queueChoice = null;
@@ -10009,7 +10547,8 @@ function confirmStep(job, focus = false) {
   } else {
     const { s, q, key } = entry,
       i = q ? s.items.indexOf(q) : -1;
-    if (last !== key) {
+    if (last !== key || job.redraw) {
+      job.redraw = false;
       if (job.reopened)
         gradingCrop(job, s, entry.version ? -2 : i, entry.version ? s.versionPhoto : q ? s.photos[i] : s.photo);
       const card = entry.version ? versionCard(job, s) : q ? answerCard(job, s, q, i) : idCard(job, s);
@@ -10021,6 +10560,8 @@ function confirmStep(job, focus = false) {
           }
         };
       cards.replaceChildren(node("h3"), card);
+      const group = q && blankGroup(job, s, i);
+      if (group) cards.append(group);
       if (s.check.filter((x) => x.status === "choose" && !x.uncertain).length * 3 >= job.n)
         cards.append(node("p", "This student may be marking answers with an X.", "warn"));
       job.presented = key;
@@ -10364,6 +10905,7 @@ async function scanPage(job, blank, page) {
         const reading = flags
           ? cameraApply(cameraMeasure(im, blank, m, job.form, job.n), flags)
           : measurePage(im, blank, m, job.form, job.n);
+        if (!flags) flagPaper(reading, im, blank, job.form);
         const s = { page, flip, ...reading };
         if (!job.form.section) return s;
         const pts = job.form.section.map((xy) => at(m, xy));
@@ -10385,7 +10927,7 @@ async function scanPage(job, blank, page) {
 function flagsFor(q, i) {
   if (q.status === "settled" && !q.light && !q.faint) return "";
   const flags = [
-    q.uncertain ? (q.weak ? "one faint mark, may be erased" : "unclear mark") : "",
+    q.possibleLight ? "possible light mark" : q.uncertain ? (q.weak ? "one faint mark, may be erased" : "unclear mark") : "",
     q.double ? "double" : "",
     q.crosses.length ? "crossed " + q.crosses.join(",") : "",
     q.light ? "light" : "",
@@ -10649,6 +11191,7 @@ function idCard(job, s, inline = false) {
       s.error = "";
     }
     update(job);
+    if (!inline && !s.error) passConfirmed(job, s);
   });
   const skip = button("Exclude page", () => {
     s.skip = !s.skip;
@@ -10791,7 +11334,7 @@ initSteps();
 
 // Format 1. Store original files and measurements separately from the check
 // values. Only the measurements and the instructor's decisions drive grading.
-const gradingBuild = "91f37918f37f1579";
+const gradingBuild = "8115ed250b5b4729";
 const gradingErrors = {
   wrong: "This is not a saved grading file.",
   broken: "The saved grading file is damaged or cut off.",
@@ -10875,6 +11418,8 @@ function gradingState(job) {
       last: s.last,
       rows: s.rows,
       camera: s.rows.map((r) => [!!r.camera, !!r.cameraConflict]),
+      shadedSecond: s.rows.flatMap((r, i) => (r.shadedSecond ? [i] : [])),
+      possibleLight: s.rows.flatMap((r, i) => (r.possibleLight ? [i] : [])),
       weak: s.rows.flatMap((r, i) => (r.weak ? [i] : [])),
       id: s.id,
       confirmed: s.confirmed,
@@ -11197,6 +11742,14 @@ function validateGrading({ state: s, entries }) {
     check(bool(p.confirmed) && bool(p.skip) && (p.draft === undefined || text(p.draft, 65536)));
     check(exact(p.rows, n) && exact(p.items, n) && exact(p.camera, n));
     check(
+      p.shadedSecond === undefined ||
+        (Array.isArray(p.shadedSecond) && p.shadedSecond.length <= n && p.shadedSecond.every((i) => integer(i, n - 1))),
+    );
+    check(
+      p.possibleLight === undefined ||
+        (Array.isArray(p.possibleLight) && p.possibleLight.length <= n && p.possibleLight.every((i) => integer(i, n - 1))),
+    );
+    check(
       p.weak === undefined ||
         (Array.isArray(p.weak) && p.weak.length <= n && p.weak.every((i) => integer(i, n - 1))),
     );
@@ -11388,6 +11941,8 @@ function restoreGrading(s, files, pdf, rules) {
     const measured = p.rows.map((r, i) => {
       if (p.camera[i][0]) r.camera = true;
       if (p.camera[i][1]) r.cameraConflict = true;
+      if (p.shadedSecond?.includes(i)) r.shadedSecond = true;
+      if (p.possibleLight?.includes(i)) r.possibleLight = true;
       if (p.weak?.includes(i)) r.weak = true;
       return r;
     });
@@ -13008,7 +13563,7 @@ $("practice").onclick = async () => {
     confirm: {
       title: "Confirm marks",
       steps: [
-        "Compare the scan with the suggested reading. Two filled bubbles may mean an extra choice. A crossed mark may be a correction. A faint second mark may be an erasure. A lone mark much lighter than the student's others is asked about, because it may be erased. For an unclear mark or only crossed marks, decide what the student meant.",
+        "Compare the scan with the suggested reading. Two filled bubbles may mean an extra choice. A crossed mark may be a correction. A faint second mark may be an erasure. A lone mark much lighter than the student's others is asked about, because it may be erased. For an unclear mark, or one that may be an answer or a cross-out, decide what the student meant.",
         "For an ID problem, check for missing digits, duplicates or an ID outside the list. Enter eight digits or choose a student, then use `Confirm ID`. Use `Exclude page` for an unwanted sheet.",
         "Select the letters to count, including several if needed. Tap again to remove one. Use `Blank` for no answer or `No credit` to rule out credit for multiple marks, except when everyone gets credit. Choose `Confirm and next`.",
         "Use `Accept all suggestions` only if you trust the remaining suggestions. It skips choices you started changing. Resolve any remaining decisions and IDs before downloading results.",
@@ -13085,10 +13640,10 @@ $("practice").onclick = async () => {
       title: "Scan with a phone",
       steps: [
         "Finish and send a stack where you started it, in Safari or from the Home Screen icon.",
-        "Set the form and question count. Choose Camera. Lay one sheet flat on a plain surface that is not black. A black surface hides the corner squares. Hold the phone level above it. Put light to the side so your shadow falls away.",
+        "Set the form and question count. Choose Camera. Flatten curled edges and lay one sheet on a plain surface that is not black. A black surface hides the corner squares. Hold the phone level above it. Put light to the side so your shadow falls away.",
         "Choose Start camera. Fit the three squares in the outline and hold still. Change sheets after the flash. The round button captures by hand. Options holds the light, sound and preview settings. For live scores, type or load the key first, or choose Capture the key.",
         "Choose Finish and Send sheets to a computer. Open that PDF under Scanned sheets on the computer. Load your key and class list there. Or choose Read sheets on the phone, then Save grading to keep decisions too. Opening a grading does not replace camera recovery.",
-        "Check the Annotated PDF. A paper scan is safer for faint marks and erasures. Check the saved file before choosing Delete from this phone.",
+        "Check the Annotated PDF. In pictures, every blank answer is asked about, because a shadow can hide a faint mark. Confirm can show up to four of them together. Look at each picture before choosing All blank. A paper scan is safer for faint marks and erasures. Check the saved file before choosing Delete from this phone.",
       ],
     },
     copying: {
@@ -13128,6 +13683,14 @@ $("practice").onclick = async () => {
         "Two-point line extends through both points. Check what happens below and above them.",
         "With Advanced analysis, letters use distance from the average. Small classes can give unstable results.",
         "Export keeps raw scores in the workbook and adds finals. Brightspace CSV starts with final scores. Choose raw if needed. Slips can show both. The class report compares both. Annotated sheets, copying and Compare exams use raw scores."
+      ],
+    },
+    offline: {
+      title: "Open without Wi-Fi",
+      paragraphs: [
+        "Open the tool once with internet on the device and in the browser you will use. On iPhone, Safari and the Home Screen icon keep separate copies. Open the icon itself.",
+        "Visit again shortly before the exam. Browsers can remove stored copies. Safari removes the copy after seven days of Safari use without a visit. We recommend the Home Screen icon because that limit does not apply to it.",
+        "Files still need to reach the computer. AirDrop or a cable works without Wi-Fi. A shared cloud folder needs internet.",
       ],
     },
     limits: {
@@ -13329,6 +13892,7 @@ function showScreen(name, push = true, focus = true) {
   }
 }
 function setupStatus() {
+  syncPrintLinks();
   $("scanCount").textContent = stack.length
     ? units(stack.length, "sheet")
     : session?.ready
@@ -13761,6 +14325,157 @@ function rememberSheet(run, rec, person, s, maximum, waiting) {
   showLastSheet(run);
 }
 
+// Keep the scanner tab open when switching tools with work in progress.
+function syncPrintLinks() {
+  const local =
+    location.protocol === "file:" ? "https://dgoldberg0.github.io/bubble-sheet-prefiller/" : "";
+  const busy = !!(
+    session ||
+    stack.length ||
+    keyDirty ||
+    $("key").value.trim() ||
+    ["scan", "list", "keyFile", "keyPdf"].some((id) => $(id).files.length)
+  );
+  for (const link of document.querySelectorAll(".toPrefill")) {
+    link.href = local || "./";
+    link.target = busy ? "_blank" : "_self";
+    link.rel = "noopener";
+    link.setAttribute("aria-label", busy ? "Print, opens in a new tab" : "Print");
+  }
+}
+for (const link of document.querySelectorAll(".toolSwitch a")) {
+  if (link.matches(".toPrefill")) link.onclick = syncPrintLinks;
+  else {
+    if (location.protocol === "file:")
+      link.href = "https://dgoldberg0.github.io/bubble-sheet-prefiller/scan.html";
+    link.onclick = (e) => e.preventDefault();
+  }
+}
+document.addEventListener("input", syncPrintLinks);
+document.addEventListener("change", syncPrintLinks);
+
 setupCamera();
 initShell();
+</script><script>(() => {
+  const lines = document.querySelectorAll("[data-offline]");
+  const status = (text) => lines.forEach((line) => (line.textContent = text));
+  if (location.protocol === "file:") {
+    status("This saved copy works without internet.");
+    return;
+  }
+  if (
+    location.protocol !== "https:" &&
+    !(
+      location.protocol === "http:" &&
+      ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
+    )
+  )
+    return;
+
+  const scanner = !!document.getElementById("setupScreen");
+  const banner = $("offlineNotice");
+  const busy = () =>
+    scanner
+      ? cameraRun ||
+        gradingTask ||
+        $("setup").disabled ||
+        ($("sendStack").disabled && stack.length) ||
+        (session && !session.ready && !session.invalid && !$("error").textContent)
+      : $("st").textContent === "Working..." || $("shareDialog").open;
+  const hasWork = () => {
+    if (scanner) syncPrintLinks();
+    return document.querySelector(scanner ? ".toPrefill" : ".grade").target === "_blank";
+  };
+  let dismissed = "",
+    pending = "",
+    timer;
+  function display() {
+    clearTimeout(timer);
+    const show = pending && pending !== dismissed;
+    banner.hidden = !show || !!busy();
+    if (show && banner.hidden) timer = setTimeout(display, 1000);
+  }
+  $("offlineDismiss").onclick = () => {
+    dismissed = pending;
+    display();
+  };
+  $("offlineReload").onclick = () => {
+    if (!busy() && (!hasWork() || confirm("Reloading will clear your work. Reload now?")))
+      location.reload();
+  };
+  // Hide a notice that was already visible as soon as a long operation starts.
+  const observer = new MutationObserver(display);
+  for (const id of scanner
+    ? ["setup", "sendStack", "viewfinder", "gradingStatus"]
+    : ["st", "shareDialog"]) {
+    if ($(id)) observer.observe($(id), { attributes: true, childList: true });
+  }
+  let generation = 0, activationTimer;
+  async function check() {
+    clearTimeout(activationTimer);
+    const turn = ++generation;
+    let ready = false,
+      version = "";
+    try {
+      const controller = navigator.serviceWorker.controller;
+      if (controller && controller.state !== "activated") {
+        // Firefox can leave the controller at "activating" until the page
+        // obtains a fresh registration. This local lookup makes no request.
+        if (controller.state === "activating") {
+          await navigator.serviceWorker.getRegistration();
+          if (turn === generation) activationTimer = setTimeout(check, 500);
+        }
+        return;
+      }
+      const root = new URL("./", location.href).href;
+      const prefix = "qc-bubble-sheets:" + root + "|";
+      if (controller && controller.scriptURL === root + "sw.js") {
+        const keys = (await caches.keys()).filter((k) => k.startsWith(prefix));
+        // During installation the old pair stays authoritative until activation.
+        if (keys.length > 1) return;
+        if (keys.length === 1) {
+          const pair = await Promise.all(
+            ["index.html", "scan.html"].map((name) =>
+              caches.match(root + name, { cacheName: keys[0] }),
+            ),
+          );
+          ready = pair.every(Boolean);
+          version = keys[0].slice(prefix.length).split(":")[0];
+        }
+      }
+    } catch {
+      /* Storage may be unavailable. */
+    }
+    if (turn !== generation) return;
+    status(
+      ready
+        ? "Ready to open without Wi-Fi."
+        : "Open this page once with internet to use it without Wi-Fi.",
+    );
+    pending = ready && version !== "6f0cff3e4f8c36890592c8be570ecb8bbdbae36a40401d3ebe44d231d968aaa9" ? version : "";
+    display();
+  }
+  async function start() {
+    if (busy()) {
+      setTimeout(start, 1000);
+      return;
+    }
+    try {
+      const workers = navigator.serviceWorker;
+      if (!workers || !window.caches) return;
+      workers.addEventListener("controllerchange", check);
+      addEventListener("pageshow", check);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) check();
+      });
+      check();
+      const registration = await workers.register("./sw.js", { updateViaCache: "none" });
+      // A same-script register can return without checking the server.
+      if (registration.active && !registration.installing && !busy()) await registration.update();
+    } catch {
+      /* Offline, private browsing or storage disabled. */
+    }
+  }
+  addEventListener("load", () => setTimeout(start, 0), { once: true });
+})();
 </script></body></html>
